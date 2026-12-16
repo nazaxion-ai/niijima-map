@@ -155,6 +155,8 @@ input[type="date"]{border:0;border-radius:999px;background:#fff;color:#16323f;pa
 .filter-chip.status[aria-pressed="true"]{background:var(--coral);color:#fff}
 .filter-chip.kind-food[aria-pressed="true"]{background:var(--kind-food-strong);color:#fff}
 .filter-chip.kind-shop[aria-pressed="true"]{background:var(--kind-shop-strong);color:#fff}
+.filter-chip.all-shops{margin-left:auto;border:1.5px dashed var(--accent);background:transparent;color:var(--accent)}
+.filter-chip.all-shops[aria-pressed="true"]{border-style:solid;background:var(--accent);color:var(--on-accent)}
 
 .list-section{margin-top:.9rem}
 .list-section h2{margin:0;padding:0 .25rem;font-family:var(--font-display);font-size:1rem;font-weight:700}
@@ -757,7 +759,7 @@ return status==="closed" || status==="confirmedClosed" || status==="suspended";
 }
 const CATEGORY_LABEL = {morning:"モーニング",lanch:"ランチ",takeout:"弁当・テイクアウト",cafe:"カフェ・軽食",dinner:"ディナー・居酒屋",bar:"バー・スナック",shop:"商店",supermarket:"スーパー",souvenirshop:"お土産",kusayashop:"くさや",pharmacy:"薬局",etcshop:"その他店舗",fishing:"釣り",rentalcycle:"レンタサイクル"};
 const CATEGORY_GROUPS = [
-{key:"all", label:"すべて", short:"すべて", slugs:[]},
+{key:"all", label:"全カテゴリ", short:"全カテゴリ", slugs:[]},
 {key:"lunch", label:"ランチ・モーニング", short:"ランチ", slugs:["lanch","morning"]},
 {key:"cafe", label:"カフェ・軽食", short:"カフェ", slugs:["cafe"]},
 {key:"dinner", label:"居酒屋・バー", short:"居酒屋", slugs:["dinner","bar"]},
@@ -1004,14 +1006,20 @@ kindCounts.all++;
 if(matchesKindFilter(e.kind,"food")) kindCounts.food++;
 if(matchesKindFilter(e.kind,"shop")) kindCounts.shop++;
 });
+const isAllShops = state.statusFilter==="all" && state.kindFilter==="all" && state.category==="all" && !state.search.trim();
 $("kindFilters").innerHTML = '<span class="filter-label">種別</span>'
-+ [{key:"all",label:"すべて",short:"すべて"},{key:"food",label:"飲食店のみ",short:"飲食店"},{key:"shop",label:"商店のみ",short:"商店"}].map(f=>
++ [{key:"all",label:"全種別",short:"全種別"},{key:"food",label:"飲食店のみ",short:"飲食店"},{key:"shop",label:"商店のみ",short:"商店"}].map(f=>
 '<button type="button" class="filter-chip kind-'+f.key+'" data-kind="'+f.key+'" aria-pressed="'+(state.kindFilter===f.key)+'">'
 + (f.key!=="all" ? kindIconHtml(f.key,14) : "") + chipLabelHtml(f.label,f.short)
 + ' <span class="chip-count">'+kindCounts[f.key]+"</span></button>"
-).join("");
+).join("")
++ '<button type="button" class="filter-chip all-shops" id="allShopsBtn" aria-pressed="'+isAllShops+'" aria-label="営業状況・種別・カテゴリ・検索を解除して全店表示">全店表示 <span class="chip-count">'+kindCounts.all+"</span></button>";
 $("kindFilters").querySelectorAll("[data-kind]").forEach(btn=>{
 btn.addEventListener("click", ()=>{ state.kindFilter = btn.getAttribute("data-kind"); renderAll(); });
+});
+$("allShopsBtn").addEventListener("click", ()=>{
+state.statusFilter = "all"; state.kindFilter = "all"; state.category = "all"; state.search = ""; $("search").value = "";
+renderAll();
 });
 
 const today = isTodayView();
