@@ -1,0 +1,1 @@
+{"name": "新島 営業マップ", "short_name": "新島マップ", "start_url": ".", "scope": ".", "display": "standalone", "background_color": "#0d2a43", "theme_color": "#0d2a43", "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]}

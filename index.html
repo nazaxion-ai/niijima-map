@@ -4,7 +4,14 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<link rel="icon" href="data:," />
+<link rel="icon" type="image/png" href="icon.png" />
+<link rel="apple-touch-icon" href="icon.png" />
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#0b4f6c" />
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a1c26" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="新島 営業マップ" />
 <title>新島 営業マップ</title>
 <meta name="description" content="東京都新島の飲食店・商店の営業状況を地図で確認できるページ。新島村観光案内所のX（@niijima_info）で確認した当日の営業情報を朝・昼・夕方に更新します。" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -193,7 +200,7 @@ header{position:static}
 .map-toolbar .map-title{font-size:.82rem}
 .map-toolbar .map-hint{display:none}
 .map-toolbar .map-count{font-size:.75rem}
-#map{height:41dvh;min-height:15rem;max-height:23rem}
+#map{height:58dvh;min-height:24rem;max-height:36rem}
 .legend-wrap{padding:.4rem .6rem .5rem}
 .legend{font-size:10px;gap:.25rem .55rem}
 .legend-note{font-size:9.5px}
@@ -1246,152 +1253,171 @@ const ox = Math.min(a.x2,b.x2)-Math.max(a.x1,b.x1);
 const oy = Math.min(a.y2,b.y2)-Math.max(a.y1,b.y1);
 return (ox>0 && oy>0) ? ox*oy : 0;
 }
-function positionPins(){
-const size = mapSize();
-if(size.w===0) return;
-const center = project(mapState.view.lat, mapState.view.lng, mapState.view.zoom);
-const items = [];
+/* ピン・店名ラベルの配置は地図座標（ワールドピクセル）で一度だけ計算して固定する。
+   パン（スクロール）中は再計算せず平行移動だけするので、店名が跳ねたり
+   表示・非表示が入れ替わったりしない。再計算はズーム段階（0.5刻み）・
+   絞り込み・選択中の店・営業状況・ラベル寸法が変わったときだけ行う。 */
+function pinLayoutKey(layoutZoom){
+return layoutZoom+"|"+(mapState.view.zoom>=14.3?1:0)+"|"+state.selectedId+"|"
++mapState.entries.map(e=>{
+const ls=mapState.labelSizes.get(e.shop.id)||{};
+return e.shop.id+":"+e.status+(e.needsCheck?"!":"")+":"+ls.w+"x"+ls.h;
+}).join(",");
+}
+function computePinLayout(layoutZoom){
+const items=[];
 mapState.entries.forEach(entry=>{
-const el = mapState.pinEls.get(entry.shop.id);
-if(!el) return;
-const pos = project(entry.shop.lat, entry.shop.lng, mapState.view.zoom);
-const x = pos.x - center.x + size.w/2;
-const y = pos.y - center.y + size.h/2;
-if(x < -190 || x > size.w+190 || y < -90 || y > size.h+60){
-el.style.display = "none";
-return;
-}
-el.style.display = "";
-el.style.left = x+"px";
-el.style.top = y+"px";
-const selected = entry.shop.id===state.selectedId;
-const dup = mapState.dupInfo.get(entry.shop.id) || {index:0, count:1};
-let mx = x, my = y;
+const pos=project(entry.shop.lat,entry.shop.lng,layoutZoom);
+const selected=entry.shop.id===state.selectedId;
+const dup=mapState.dupInfo.get(entry.shop.id)||{index:0,count:1};
+let mx=pos.x,my=pos.y;
 if(dup.count>1){
-const angle = -Math.PI/2 + dup.index*2*Math.PI/dup.count;
-const fanR = dup.count>2 ? 14 : 12;
-mx = x + fanR*Math.cos(angle);
-my = y + fanR*Math.sin(angle);
+const angle=-Math.PI/2+dup.index*2*Math.PI/dup.count;
+const fanR=dup.count>2?14:12;
+mx=pos.x+fanR*Math.cos(angle);
+my=pos.y+fanR*Math.sin(angle);
 }
-const labelSize = mapState.labelSizes.get(entry.shop.id) || {w:90, h:24};
-items.push({entry:entry, el:el, x:x, y:y, mx:mx, my:my, ix:mx, iy:my,
-selected:selected, dupCount:dup.count,
-markerR: selected ? 12 : (entry.kind==="both" ? 15 : 10.5),
-labelW:labelSize.w, labelH:labelSize.h, showLabel:false, lx:mx, ly:my-28});
+const labelSize=mapState.labelSizes.get(entry.shop.id)||{w:90,h:24};
+items.push({entry:entry,x:pos.x,y:pos.y,mx:mx,my:my,ix:mx,iy:my,
+selected:selected,dupCount:dup.count,
+markerR:selected?12:(entry.kind==="both"?15:10.5),
+labelW:labelSize.w,labelH:labelSize.h,showLabel:false,lx:mx,ly:my-28});
 });
 /* 近いピンのアイコン同士が重ならないよう、少しだけ押し広げる（実際の位置には点を残す） */
-for(let iter=0; iter<48; iter++){
-for(let i=0; i<items.length; i++){
-for(let j=i+1; j<items.length; j++){
-const a = items[i], b = items[j];
-let dx = b.mx-a.mx, dy = b.my-a.my;
-let dist = Math.hypot(dx, dy);
-const minDist = a.markerR + b.markerR + 1;
-if(dist < minDist){
-if(dist < 0.01){
-const angle = (a.entry.shop.id*2.4) % (Math.PI*2);
-dx = Math.cos(angle); dy = Math.sin(angle); dist = 1;
+for(let iter=0;iter<48;iter++){
+for(let i=0;i<items.length;i++){
+for(let j=i+1;j<items.length;j++){
+const a=items[i],b=items[j];
+let dx=b.mx-a.mx,dy=b.my-a.my;
+let dist=Math.hypot(dx,dy);
+const minDist=a.markerR+b.markerR+1;
+if(dist<minDist){
+if(dist<0.01){
+const angle=(a.entry.shop.id*2.4)%(Math.PI*2);
+dx=Math.cos(angle);dy=Math.sin(angle);dist=1;
 }
-const push = (minDist-dist)/2;
-const ux = dx/dist, uy = dy/dist;
-a.mx -= ux*push; a.my -= uy*push;
-b.mx += ux*push; b.my += uy*push;
+const push=(minDist-dist)/2;
+const ux=dx/dist,uy=dy/dist;
+a.mx-=ux*push;a.my-=uy*push;
+b.mx+=ux*push;b.my+=uy*push;
 }
 }
 }
 items.forEach(it=>{
-it.mx += (it.ix-it.mx)*0.05;
-it.my += (it.iy-it.my)*0.05;
-const dx = it.mx-it.x, dy = it.my-it.y;
-const dist = Math.hypot(dx, dy);
-if(dist > 24){
-it.mx = it.x + dx/dist*24;
-it.my = it.y + dy/dist*24;
+it.mx+=(it.ix-it.mx)*0.05;
+it.my+=(it.iy-it.my)*0.05;
+const dx=it.mx-it.x,dy=it.my-it.y;
+const dist=Math.hypot(dx,dy);
+if(dist>24){
+it.mx=it.x+dx/dist*24;
+it.my=it.y+dy/dist*24;
 }
 });
 }
-/* 店名ラベル: 優先度の高い店から、重ならない候補位置に置く。入りきらない店名は間引く（拡大で表示） */
-const showNames = mapState.view.zoom >= 14.3;
-const controlRects = [];
-[".map-controls.presets", ".zoom-controls", ".attribution"].forEach(sel=>{
-const c = document.querySelector(sel);
-if(c && c.offsetWidth>0){
-controlRects.push({x1:c.offsetLeft-3, y1:c.offsetTop-3,
-x2:c.offsetLeft+c.offsetWidth+3, y2:c.offsetTop+c.offsetHeight+3});
-}
-});
-const markerRects = items.map(it=>({x1:it.mx-it.markerR, y1:it.my-it.markerR,
-x2:it.mx+it.markerR, y2:it.my+it.markerR, id:it.entry.shop.id}));
-const placed = [];
+/* 店名ラベル: 優先度の高い店から、重ならない候補位置に置く。入りきらない店名は間引く（拡大で表示）。
+   画面端やボタンとの重なりは考慮しない（地図に固定するため。パンで配置が変わらないことを優先） */
+const showNames=mapState.view.zoom>=14.3;
+const markerRects=items.map(it=>({x1:it.mx-it.markerR,y1:it.my-it.markerR,
+x2:it.mx+it.markerR,y2:it.my+it.markerR,id:it.entry.shop.id}));
+const placed=[];
 /* 同じ場所の店は両方の店名が必ず出るよう、選択中の店の次に優先する */
-const priorityOf = it=>{
-if(it.selected) return 0;
-const order = STATUS_META[it.entry.status].order;
-if(it.dupCount>1) return 0.5+order*0.01;
-if(order<=1) return 1+order*0.1;
+const priorityOf=it=>{
+if(it.selected)return 0;
+const order=STATUS_META[it.entry.status].order;
+if(it.dupCount>1)return 0.5+order*0.01;
+if(order<=1)return 1+order*0.1;
 return 3+order;
 };
-const byPriority = items.slice().sort((a,b)=>
+const byPriority=items.slice().sort((a,b)=>
 priorityOf(a)-priorityOf(b)
-|| a.entry.shop.name.localeCompare(b.entry.shop.name, "ja"));
+||a.entry.shop.name.localeCompare(b.entry.shop.name,"ja"));
 byPriority.forEach(it=>{
-if((!showNames && !it.selected)
-|| it.x < -30 || it.x > size.w+30 || it.y < -30 || it.y > size.h+30){
-it.showLabel = false;
+if(!showNames&&!it.selected){
+it.showLabel=false;
 return;
 }
-const hw = it.labelW/2, hh = it.labelH/2;
-let best = null;
-for(let ci=0; ci<LABEL_CANDIDATES.length; ci++){
-const cand = LABEL_CANDIDATES[ci];
-if(best && cand.cost > best.score) break;
-const rad = cand.deg*Math.PI/180;
-const ux = Math.cos(rad), uy = Math.sin(rad);
-const d = hw*Math.abs(ux) + hh*Math.abs(uy) + 15 + cand.extra;
-const lx = it.mx + d*ux, ly = it.my + d*uy;
-const rect = {x1:lx-hw-2, y1:ly-hh-2, x2:lx+hw+2, y2:ly+hh+2};
-let ov = 0;
-for(let pi=0; pi<placed.length; pi++) ov += rectOverlap(rect, placed[pi]);
-let ctrl = 0;
-for(let pi=0; pi<controlRects.length; pi++) ctrl += rectOverlap(rect, controlRects[pi]);
-let mov = 0;
-for(let pi=0; pi<markerRects.length; pi++){
-if(markerRects[pi].id!==it.entry.shop.id) mov += rectOverlap(rect, markerRects[pi]);
+const hw=it.labelW/2,hh=it.labelH/2;
+let best=null;
+for(let ci=0;ci<LABEL_CANDIDATES.length;ci++){
+const cand=LABEL_CANDIDATES[ci];
+if(best&&cand.cost>best.score)break;
+const rad=cand.deg*Math.PI/180;
+const ux=Math.cos(rad),uy=Math.sin(rad);
+const d=hw*Math.abs(ux)+hh*Math.abs(uy)+15+cand.extra;
+const lx=it.mx+d*ux,ly=it.my+d*uy;
+const rect={x1:lx-hw-2,y1:ly-hh-2,x2:lx+hw+2,y2:ly+hh+2};
+let ov=0;
+for(let pi=0;pi<placed.length;pi++)ov+=rectOverlap(rect,placed[pi]);
+let mov=0;
+for(let pi=0;pi<markerRects.length;pi++){
+if(markerRects[pi].id!==it.entry.shop.id)mov+=rectOverlap(rect,markerRects[pi]);
 }
-const oob = (Math.max(0,-rect.x1)+Math.max(0,rect.x2-size.w))*it.labelH
-+ (Math.max(0,-rect.y1)+Math.max(0,rect.y2-size.h))*it.labelW;
-const score = cand.cost + ov*14 + ctrl*14 + mov*4 + oob*10;
-if(!best || score < best.score){
-best = {score:score, lx:lx, ly:ly, rect:rect, ov:ov, ctrl:ctrl};
-if(ov===0 && ctrl===0 && mov===0 && oob===0) break;
+const score=cand.cost+ov*14+mov*4;
+if(!best||score<best.score){
+best={score:score,lx:lx,ly:ly,rect:rect,ov:ov};
+if(ov===0&&mov===0)break;
 }
 }
-it.lx = best.lx;
-it.ly = best.ly;
-it.showLabel = it.selected || (best.ov<=30 && best.ctrl<=20);
-if(it.showLabel) placed.push(best.rect);
+it.lx=best.lx;
+it.ly=best.ly;
+it.showLabel=it.selected||best.ov<=30;
+if(it.showLabel)placed.push(best.rect);
 });
+const layout=new Map();
 items.forEach(it=>{
-const parts = mapState.pinParts.get(it.entry.shop.id);
-if(!parts) return;
-const dx = it.mx-it.x, dy = it.my-it.y;
-parts.marker.style.left = dx+"px";
-parts.marker.style.top = dy+"px";
-parts.anchor.style.display = Math.hypot(dx, dy)>5 ? "" : "none";
-it.el.style.zIndex = it.selected ? 25 : (it.showLabel ? 16 : 10);
-if(it.showLabel){
-parts.label.style.display = "";
-parts.label.style.left = (it.lx-it.x)+"px";
-parts.label.style.top = (it.ly-it.y)+"px";
-const ldx = it.lx-it.mx, ldy = it.ly-it.my;
-parts.leader.style.display = "";
-parts.leader.style.left = dx+"px";
-parts.leader.style.top = dy+"px";
-parts.leader.style.width = Math.hypot(ldx, ldy)+"px";
-parts.leader.style.transform = "rotate("+(Math.atan2(ldy, ldx)*180/Math.PI)+"deg)";
+layout.set(it.entry.shop.id,{
+mdx:it.mx-it.x,mdy:it.my-it.y,
+ldx:it.lx-it.x,ldy:it.ly-it.y,
+show:it.showLabel,selected:it.selected});
+});
+return layout;
+}
+function positionPins(){
+const size=mapSize();
+if(size.w===0)return;
+const center=project(mapState.view.lat,mapState.view.lng,mapState.view.zoom);
+const layoutZoom=Math.round(mapState.view.zoom*2)/2;
+const key=pinLayoutKey(layoutZoom);
+if(mapState.pinLayoutKey!==key){
+mapState.pinLayout=computePinLayout(layoutZoom);
+mapState.pinLayoutKey=key;
+}
+/* 配置は layoutZoom 時点のピクセルで固定し、現在のズームに合わせて拡縮だけする */
+const scale=Math.pow(2,mapState.view.zoom-layoutZoom);
+mapState.entries.forEach(entry=>{
+const el=mapState.pinEls.get(entry.shop.id);
+const parts=mapState.pinParts.get(entry.shop.id);
+const lay=mapState.pinLayout.get(entry.shop.id);
+if(!el||!parts||!lay)return;
+const pos=project(entry.shop.lat,entry.shop.lng,mapState.view.zoom);
+const x=pos.x-center.x+size.w/2;
+const y=pos.y-center.y+size.h/2;
+if(x<-190||x>size.w+190||y<-90||y>size.h+60){
+el.style.display="none";
+return;
+}
+el.style.display="";
+el.style.left=x+"px";
+el.style.top=y+"px";
+const dx=lay.mdx*scale,dy=lay.mdy*scale;
+parts.marker.style.left=dx+"px";
+parts.marker.style.top=dy+"px";
+parts.anchor.style.display=Math.hypot(dx,dy)>5?"":"none";
+el.style.zIndex=lay.selected?25:(lay.show?16:10);
+if(lay.show){
+const lx=lay.ldx*scale,ly=lay.ldy*scale;
+parts.label.style.display="";
+parts.label.style.left=lx+"px";
+parts.label.style.top=ly+"px";
+const ldx=lx-dx,ldy=ly-dy;
+parts.leader.style.display="";
+parts.leader.style.left=dx+"px";
+parts.leader.style.top=dy+"px";
+parts.leader.style.width=Math.hypot(ldx,ldy)+"px";
+parts.leader.style.transform="rotate("+(Math.atan2(ldy,ldx)*180/Math.PI)+"deg)";
 }else{
-parts.label.style.display = "none";
-parts.leader.style.display = "none";
+parts.label.style.display="none";
+parts.leader.style.display="none";
 }
 });
 }
