@@ -822,7 +822,7 @@ return SLOT_LABEL[s]+mark;
 sub += "　今日: "+marks;
 }
 html += '<p class="check-sub">'+esc(sub)+'</p>';
-if(lc && lc.summary) html += '<p class="check-summary">'+esc(lc.summary)+'</p>';
+if(lc && !lc.ok && lc.summary) html += '<p class="check-summary">'+esc(lc.summary)+'</p>';
 if(stale){
 html += '<p class="stale">今日の確認はまだ反映されていません'
 + '<span class="stale-sub">最終確認は'+(lc ? esc(formatDateJa(lc.date))+" "+esc(formatDateTimeJa(lc.checkedAt)) : "—")
