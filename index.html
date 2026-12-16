@@ -1025,9 +1025,9 @@ STATUS_FILTERS.forEach(f=>{ if(matchesStatusFilter(e.status,e.baseStatus,f.key,e
 });
 $("statusFilters").innerHTML = '<span class="filter-label">営業状況</span>'
 + STATUS_FILTERS.filter(f=>today || !f.todayOnly).map(f=>
-'<button type="button" class="filter-chip status" data-status="'+f.key+'" aria-pressed="'+(state.statusFilter===f.key)+'">'
+(f.key==="open" ? '<button type="button" class="filter-chip all-shops" id="allShopsBtn" aria-pressed="'+isAllShops+'" aria-label="営業状況・種別・カテゴリ・検索を解除して全店表示">全店表示 <span class="chip-count">'+kindCounts.all+"</span></button>" : "")
++ '<button type="button" class="filter-chip status" data-status="'+f.key+'" aria-pressed="'+(state.statusFilter===f.key)+'">'
 + chipLabelHtml(f.label,f.short)+' <span class="chip-count">'+sfCounts[f.key]+"</span></button>"
-+ (f.key==="open" ? '<button type="button" class="filter-chip all-shops" id="allShopsBtn" aria-pressed="'+isAllShops+'" aria-label="営業状況・種別・カテゴリ・検索を解除して全店表示">全店表示 <span class="chip-count">'+kindCounts.all+"</span></button>" : "")
 ).join("");
 $("statusFilters").querySelectorAll("[data-status]").forEach(btn=>{
 btn.addEventListener("click", ()=>{ const key = btn.getAttribute("data-status"); state.statusFilter = state.statusFilter===key ? "all" : key; renderAll(); });
