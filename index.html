@@ -668,7 +668,6 @@ confirmedClosed:{label:"本日休業（確認済み）", color:"var(--st-closed)
 suspended:{label:"休業中", color:"var(--st-closed)", order:6}
 };
 const STATUS_FILTERS = [
-{key:"all", label:"すべて", short:"すべて"},
 {key:"open", label:"営業中・予定", short:"営業中"},
 {key:"before", label:"開店前・中休み", short:"開店前", todayOnly:true},
 {key:"finished", label:"営業終了", short:"終了", todayOnly:true},
@@ -781,7 +780,7 @@ const state = {
 viewDate: jstNowOf(Date.now()).date,
 category: "all",
 kindFilter: "all",
-statusFilter: "all",
+statusFilter: "open",
 search: "",
 selectedId: null,
 mapUnavailable: false
@@ -847,7 +846,7 @@ onDateChanged();
 });
 }
 function onDateChanged(){
-if(!isTodayView() && (state.statusFilter==="before" || state.statusFilter==="finished")) state.statusFilter = "all";
+if(!isTodayView() && (state.statusFilter==="before" || state.statusFilter==="finished")) state.statusFilter = "open";
 renderAll();
 }
 
@@ -928,7 +927,7 @@ $("statusFilters").innerHTML = '<span class="filter-label">営業状況</span>'
 + chipLabelHtml(f.label,f.short)+' <span class="chip-count">'+sfCounts[f.key]+"</span></button>"
 ).join("");
 $("statusFilters").querySelectorAll("[data-status]").forEach(btn=>{
-btn.addEventListener("click", ()=>{ state.statusFilter = btn.getAttribute("data-status"); renderAll(); });
+btn.addEventListener("click", ()=>{ const key = btn.getAttribute("data-status"); state.statusFilter = state.statusFilter===key ? "all" : key; renderAll(); });
 });
 
 $("categoryFilters").innerHTML = CATEGORY_GROUPS.map(g=>
