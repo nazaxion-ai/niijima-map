@@ -207,7 +207,7 @@ footer p{margin:.35rem 0}
 <a href="https://x.com/niijima_info" target="_blank" rel="noopener">X @niijima_info</a>・
 <a href="https://www.instagram.com/niijima_info/" target="_blank" rel="noopener">Instagram @niijima_info</a>
 </p>
-<p>営業予定はHPの定休日から判定しています。当日表示の開店前／中休み／営業終了は、案内板で確認済みの時間帯（あれば）かHPの営業時間から判定します。終了時刻が分からない店は、22:00以降「営業終了（閉店）」扱いにします（実際は営業している場合があります）。時期により変わることがあります。</p>
+<p>営業予定はHPの定休日から判定しています。当日表示の開店前／中休み／営業終了は、案内板で確認済みの時間帯（あれば）かHPの営業時間から判定します。当日メモでも通常営業時間でも終了時刻が分からない店は、22:00以降「営業終了（閉店）」扱いにします（実際は営業している場合があります）。時期により変わることがあります。</p>
 <p id="footerUpdated"></p>
 </footer>
 </main>
@@ -476,6 +476,16 @@ const hpStart = Math.min(...fromHp.ranges.map((r) => r.start));
 if (noteStart !== null && hpStart >= noteStart) {
 resolved = { ...resolved, canJudgeBefore: true };
 }
+}
+}
+/* 当日メモが「20:00-」のように終了時刻不明でも、通常営業時間に
+   その時間帯をカバーする終了時刻があればそちらで判定する。
+   （例: がんばるじゃん メモ「Bar20:00-24:…判読不可」→ 通常 20:00~24:00 で24時まで営業中。
+     栄寿司は通常が昼のみで夜の終了時刻がないため、22時ルールのまま） */
+if (resolved.ranges.length === 0 && resolved.openEndedStart !== null && fromHp.ranges.length > 0) {
+const hpRange = fromHp.ranges.find((r) => r.end > resolved.openEndedStart && r.start <= resolved.openEndedStart + 120);
+if (hpRange) {
+resolved = { ...resolved, ranges: [{ start: resolved.openEndedStart, end: hpRange.end }], openEndedStart: null, canJudgeFinished: true };
 }
 }
 return resolved;
@@ -996,7 +1006,7 @@ return '<div class="legend" aria-label="地図の凡例">'
 }
 function renderMapNote(){
 $("mapNote").textContent = "ピンの形は種別（丸＝飲食店、四角＝商店、横長＝両方）、色は営業状況を表します。"
-+ (isTodayView() ? "当日表示では、営業時間を過ぎた店に「終了」、開店前の店に「開店前」タグが付きます。終了時刻が分からない店は、22:00以降「営業終了（閉店）」扱いになります。当日案内板で確認できていない営業予定の店には「要確認」タグと破線枠が付きます（定休日判定のみ）。" : "")
++ (isTodayView() ? "当日表示では、営業時間を過ぎた店に「終了」、開店前の店に「開店前」タグが付きます。当日メモでも通常営業時間でも終了時刻が分からない店は、22:00以降「営業終了（閉店）」扱いになります。当日案内板で確認できていない営業予定の店には「要確認」タグと破線枠が付きます（定休日判定のみ）。" : "")
 + "位置が近い店はピンと店名をずらして表示し、同じ場所の店は両方表示します。混み合う場所では入りきらない店名を間引くため、地図を拡大すると表示される店名が増えます。"
 + "店名ピンをタップすると詳細が表示されます。";
 }
