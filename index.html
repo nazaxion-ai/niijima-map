@@ -1,0 +1,1591 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>新島 営業マップ</title>
+<meta name="description" content="東京都新島の飲食店・商店の営業状況を地図で確認できるページ。新島村観光案内所のX（@niijima_info）で確認した当日の営業情報を朝・昼・夕方に更新します。" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+<style>
+:root{
+color-scheme:light dark;
+--bg:#e8f3f7; --surface:#ffffff; --surface-alt:#f2f8fa; --text:#16323f; --dim:#5b7482;
+--border:#cfe0e8; --accent:#0b4f6c; --on-accent:#ffffff; --coral:#ff6b4a;
+--st-confirmed:#1a9e54; --st-open:#0e7c86; --st-unknown:#d97706; --st-closed:#8a97a3;
+--st-before:#6d28d9; --st-break:#9333ea; --st-finished:#78716c;
+--kind-food:#c2410c; --kind-food-bg:#ffedd5; --kind-food-strong:#ea580c;
+--kind-shop:#1d4ed8; --kind-shop-bg:#dbeafe; --kind-shop-strong:#2563eb;
+--radius:14px;
+--font-display:"Zen Maru Gothic","Hiragino Maru Gothic ProN",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+:root{
+--bg:#0a1c26; --surface:#122b3a; --surface-alt:#0f2432; --text:#e6f2f7; --dim:#93aebc;
+--border:#23465c; --accent:#3fa7c9; --on-accent:#06222f; --coral:#ff8563;
+--st-confirmed:#34c759; --st-open:#2bb3c0; --st-unknown:#f5a623; --st-closed:#7d8b96;
+--st-before:#a78bfa; --st-break:#c084fc; --st-finished:#a8a29e;
+--kind-food:#fdba74; --kind-food-bg:#3d2410; --kind-shop:#93c5fd; --kind-shop-bg:#16283f;
+}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;line-height:1.5;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem;font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:inherit}
+.wrap{max-width:64rem;margin:0 auto;padding:0 1rem}
+.display{font-family:var(--font-display)}
+
+header{position:sticky;top:0;z-index:40;background:var(--accent);color:var(--on-accent);box-shadow:0 2px 10px rgba(6,34,47,.25);padding-top:env(safe-area-inset-top,0px)}
+.header-in{padding-top:.75rem;padding-bottom:.75rem}
+.date-row{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.nav-btn{flex:none;border-radius:999px;background:rgba(255,255,255,.16);padding:.25rem .85rem;font-size:1.15rem;font-weight:900;line-height:1.2;color:inherit}
+.date-center{text-align:center;min-width:0}
+.date-title{font-family:var(--font-display);font-size:1.3rem;font-weight:900;line-height:1.25}
+.today-badge{display:inline-block;vertical-align:2px;margin-left:.5rem;border-radius:999px;background:var(--coral);color:#fff;padding:.05rem .55rem;font-size:.75rem;font-weight:700}
+.date-counts{font-size:.78rem;opacity:.92}
+.chip-row{margin-top:.55rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.4rem}
+.day-chip{border-radius:999px;padding:.3rem .95rem;font-size:.9rem;font-weight:700;background:rgba(255,255,255,.16);color:inherit}
+.day-chip[aria-pressed="true"]{background:#fff;color:#0b4f6c}
+input[type="date"]{border:0;border-radius:999px;background:#fff;color:#16323f;padding:.3rem .8rem;font-size:.9rem;font-weight:700}
+
+.card{margin-top:.8rem;border-radius:var(--radius);background:var(--surface);box-shadow:0 1px 4px rgba(6,34,47,.10)}
+.checkbar{padding:.8rem .9rem}
+.checkbar p{margin:0}
+.check-main{font-weight:700}
+.slot-badge{display:inline-block;margin-left:.5rem;border-radius:999px;background:var(--accent);color:var(--on-accent);padding:.05rem .55rem;font-size:.75rem;font-weight:700;white-space:nowrap}
+.check-time{margin-left:.5rem;font-size:.88rem;font-weight:400;color:var(--dim);white-space:nowrap}
+.check-sub{margin-top:.2rem;font-size:.76rem;color:var(--dim)}
+.check-summary{margin-top:.35rem;font-size:.9rem}
+.stale{margin-top:.55rem;border:1.5px dashed var(--st-unknown);border-radius:10px;padding:.5rem .7rem;font-weight:700;font-size:.9rem}
+.stale .stale-sub{display:block;font-weight:400;font-size:.82rem;color:var(--dim)}
+
+.map-card{overflow:hidden}
+.map-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .6rem;padding:.5rem .8rem}
+.map-toolbar .map-title{font-size:.9rem;font-weight:700;color:var(--dim)}
+.map-toolbar .map-hint{font-size:.76rem;color:var(--dim)}
+#map{position:relative;height:56dvh;min-height:21rem;width:100%;overflow:hidden;background:#cfe8f2;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;outline:none}
+#map.dragging{cursor:grabbing}
+#map .tile{position:absolute;max-width:none;pointer-events:none}
+.map-note{padding:.5rem .8rem;font-size:.76rem;color:var(--dim)}
+.map-controls{position:absolute;top:.5rem;z-index:30;display:flex;overflow:hidden;border-radius:999px;background:rgba(255,255,255,.95);box-shadow:0 1px 5px rgba(6,34,47,.3)}
+.map-controls.presets{left:.5rem}
+.map-controls button{padding:.35rem .8rem;font-size:.9rem;font-weight:700;color:#5b7482;white-space:nowrap}
+@media (max-width:480px){.map-controls button{padding:.35rem .5rem;font-size:.8rem}}
+.map-controls button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.zoom-controls{position:absolute;right:.5rem;top:.5rem;z-index:30;display:flex;flex-direction:column;overflow:hidden;border-radius:16px;background:rgba(255,255,255,.95);box-shadow:0 1px 5px rgba(6,34,47,.3)}
+.zoom-controls button{padding:.2rem .8rem;font-size:1.25rem;font-weight:700;line-height:1.25;color:#16323f}
+.zoom-controls button:disabled{opacity:.4}
+.zoom-controls .sep{margin:0 .5rem;border-top:1px solid #cfe0e8}
+.attribution{position:absolute;right:.5rem;bottom:.5rem;z-index:30;background:rgba(255,255,255,.85);padding:.1rem .4rem;font-size:10px;color:#16323f;text-decoration:none}
+.legend-wrap{position:absolute;left:.5rem;bottom:.5rem;z-index:30;max-width:calc(100% - 1rem)}
+.legend{pointer-events:none;border-radius:12px;background:rgba(255,255,255,.94);padding:.5rem .65rem;box-shadow:0 1px 6px rgba(6,34,47,.3);color:#16323f}
+.legend-row{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .8rem;font-size:11px;font-weight:700;line-height:1.3}
+.legend-row + .legend-row{margin-top:.35rem;gap:.3rem .65rem}
+.legend .legend-item{display:inline-flex;align-items:center;gap:.35rem}
+.legend .legend-dim{color:#5b7482}
+.legend .dot{display:inline-block;width:10px;height:10px;border-radius:999px;border:1px solid #fff;box-shadow:0 0 2px rgba(6,34,47,.4)}
+.legend-note{margin-top:.35rem;font-size:10.5px;font-weight:700;color:#92400e;line-height:1.35}
+
+.pin{position:absolute;width:0;height:0;padding:0;min-height:0}
+.pin-label{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:.25rem;max-width:11rem;padding:.12rem .55rem;box-shadow:0 1px 4px rgba(6,34,47,.35);background:rgba(255,255,255,.94);white-space:nowrap}
+.pin-label .pin-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--font-display);font-weight:700;font-size:11.5px;line-height:1.35;color:#16323f}
+.pin.selected .pin-label .pin-name{font-size:12.5px;color:#fff}
+.pin-tag{flex:none;border-radius:999px;padding:.02rem .4rem;font-size:10px;font-weight:700;line-height:1.3;color:#fff}
+.pin-leader{position:absolute;height:2px;border-radius:2px;transform-origin:0 50%;opacity:.55;pointer-events:none}
+.pin-anchor{position:absolute;width:5px;height:5px;border-radius:999px;border:1px solid #fff;transform:translate(-50%,-50%);box-shadow:0 0 2px rgba(6,34,47,.5);pointer-events:none}
+.pin-marker{position:absolute;transform:translate(-50%,-50%);display:flex}
+.marker{display:inline-flex;flex:none;align-items:center;justify-content:center;border:2px solid #fff;color:#fff;box-shadow:0 1px 4px rgba(6,34,47,.35)}
+.marker svg{flex:none}
+.kind-icons{display:inline-flex;flex:none;align-items:center;gap:1px}
+.kind-icons svg{flex:none}
+
+.map-unavailable{padding:2rem 1rem;text-align:center;color:var(--dim);font-weight:700}
+
+.detail{padding:1rem;border:2px solid var(--border);scroll-margin-top:12.5rem}
+.detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem}
+.detail-title{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.detail-title h2{margin:0;font-family:var(--font-display);font-size:1.3rem;font-weight:900}
+.close-btn{flex:none;border-radius:999px;background:var(--surface-alt);padding:.25rem .8rem;font-weight:700}
+.kind-badge{display:inline-flex;flex:none;align-items:center;gap:.3rem;border-radius:999px;padding:.12rem .55rem;font-size:11px;font-weight:700;line-height:1.35}
+.kind-badge.food{background:var(--kind-food-bg);color:var(--kind-food)}
+.kind-badge.shop{background:var(--kind-shop-bg);color:var(--kind-shop)}
+.kind-badge.both{background:linear-gradient(90deg,var(--kind-food-bg) 50%,var(--kind-shop-bg) 50%);color:var(--text)}
+.needs-badge{display:inline-flex;flex:none;align-items:center;border-radius:999px;background:#b45309;color:#fff;padding:.12rem .55rem;font-size:11px;font-weight:700;line-height:1.35}
+.status-pill{display:inline-block;border-radius:999px;padding:.25rem .7rem;font-size:.9rem;font-weight:700;color:#fff}
+.detail-status{margin:.5rem 0 0}
+.detail-note{margin:.5rem 0 0;font-size:.9rem;color:var(--dim)}
+.detail dl{display:grid;grid-template-columns:auto 1fr;gap:.4rem .8rem;margin:.8rem 0 0;font-size:.92rem}
+.detail dt{font-weight:700;color:var(--dim)}
+.detail dd{margin:0;overflow-wrap:anywhere}
+.detail-links{margin-top:.8rem;display:flex;flex-wrap:wrap;gap:.5rem}
+.detail-links a{border-radius:999px;padding:.5rem 1rem;font-size:.9rem;font-weight:700;text-decoration:none;background:var(--surface-alt);display:inline-flex;align-items:center;min-height:2.25rem}
+.detail-links a.primary{background:var(--accent);color:var(--on-accent)}
+.photo-grid{margin-top:.8rem;display:grid;grid-template-columns:repeat(auto-fill,88px);gap:.45rem}
+.photo-grid figure{margin:0}
+.photo-grid a{display:block;border-radius:10px;overflow:hidden}
+.photo-grid img{display:block;width:88px;height:66px;object-fit:cover;background:var(--surface-alt)}
+.photo-credit{margin-top:.35rem;font-size:.76rem;color:var(--dim)}
+
+.filters{padding:.8rem .9rem}
+.search{width:100%;border:1px solid var(--border);border-radius:999px;background:var(--surface-alt);padding:.5rem 1rem;color:var(--text)}
+.filter-row{margin-top:.55rem;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}
+.filter-label{font-size:.9rem;font-weight:700;color:var(--dim)}
+.filter-chip{display:inline-flex;align-items:center;gap:.35rem;border-radius:999px;padding:.35rem .8rem;font-size:.9rem;font-weight:700;background:var(--surface-alt);color:var(--dim)}
+.filter-chip[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.filter-chip.status[aria-pressed="true"]{background:var(--coral);color:#fff}
+.filter-chip.kind-food[aria-pressed="true"]{background:var(--kind-food-strong);color:#fff}
+.filter-chip.kind-shop[aria-pressed="true"]{background:var(--kind-shop-strong);color:#fff}
+
+.list-section{margin-top:.9rem}
+.list-section h2{margin:0;padding:0 .25rem;font-family:var(--font-display);font-size:1rem;font-weight:700}
+.shop-list{list-style:none;margin:.55rem 0 0;padding:0;display:grid;gap:.55rem}
+@media (min-width:640px){.shop-list{grid-template-columns:1fr 1fr}}
+.shop-item{width:100%;text-align:left;border-radius:var(--radius);background:var(--surface);padding:.75rem .85rem;box-shadow:0 1px 4px rgba(6,34,47,.10)}
+.shop-item[aria-pressed="true"]{outline:2px solid var(--accent)}
+.shop-item.muted{opacity:.6}
+.shop-head{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .55rem}
+.shop-name{font-family:var(--font-display);font-weight:700}
+.shop-status{display:block;margin-top:.25rem;padding-left:1.75rem;font-size:.78rem;font-weight:700}
+.shop-meta{display:block;margin-top:.15rem;padding-left:1.75rem;font-size:.9rem;color:var(--dim)}
+.shop-sub{display:block;padding-left:1.75rem;font-size:.78rem;color:var(--dim)}
+.empty{margin-top:.55rem;border-radius:var(--radius);background:var(--surface);padding:1rem;text-align:center;color:var(--dim);box-shadow:0 1px 4px rgba(6,34,47,.10)}
+footer{margin-top:2rem;padding-bottom:2.5rem;text-align:center;font-size:.78rem;color:var(--dim)}
+footer p{margin:.35rem 0}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap header-in">
+<div class="date-row">
+<button type="button" class="nav-btn" id="prevDay" aria-label="前の日">‹</button>
+<div class="date-center">
+<div class="date-title" id="dateTitle">読み込み中</div>
+<div class="date-counts" id="dateCounts"></div>
+</div>
+<button type="button" class="nav-btn" id="nextDay" aria-label="次の日">›</button>
+</div>
+<div class="chip-row" id="dayChips"></div>
+</div>
+</header>
+
+<main class="wrap">
+<section class="card checkbar" aria-label="当日営業確認の状況" id="checkBar"></section>
+
+<section class="card map-card" aria-label="地図">
+<div class="map-toolbar">
+<span class="map-title">地図（日本語）</span>
+<span class="map-hint" id="mapHint">拡大・縮小・ドラッグ移動ができます</span>
+</div>
+<div id="map" role="application" tabindex="0" aria-label="新島の日本語地図。ドラッグで移動、ピンチやボタンで拡大縮小できます"></div>
+<div id="mapUnavailable" class="map-unavailable" role="status" hidden>地図タイルを読み込めませんでした。通信環境をご確認のうえ、ページを再読み込みしてください。店舗一覧から営業状況は確認できます。</div>
+<p class="map-note" id="mapNote"></p>
+</section>
+
+<section class="card detail" id="detail" hidden></section>
+
+<section class="card filters" aria-label="絞り込み">
+<input type="search" class="search" id="search" aria-label="店名・住所で検索" placeholder="店名・住所で検索" />
+<div class="filter-row" role="group" aria-label="飲食店・商店で絞り込み" id="kindFilters"></div>
+<div class="filter-row" role="group" aria-label="営業状況で絞り込み" id="statusFilters"></div>
+<div class="filter-row" id="categoryFilters"></div>
+</section>
+
+<section class="list-section" aria-label="店舗一覧">
+<h2 id="listTitle"></h2>
+<div id="listBody"></div>
+</section>
+
+<footer>
+<p>出典:
+<a href="https://niijima-info.jp/restaurant/" target="_blank" rel="noopener">新島村観光案内所HP 食事</a>・
+<a href="https://niijima-info.jp/shopping/" target="_blank" rel="noopener">お買い物・お土産</a>・
+<a href="https://x.com/niijima_info" target="_blank" rel="noopener">X @niijima_info</a>・
+<a href="https://www.instagram.com/niijima_info/" target="_blank" rel="noopener">Instagram @niijima_info</a>
+</p>
+<p>営業予定はHPの定休日から判定しています。当日表示の開店前／中休み／営業終了は、案内板で確認済みの時間帯（あれば）かHPの営業時間から、確実に判定できる店だけ表示します。時期により変わることがあります。</p>
+<p id="footerUpdated"></p>
+</footer>
+</main>
+
+<script>
+"use strict";
+
+/* データ（朝8:00・昼12:30・夕17:00の確認で差し替え）: date=当日確認の対象日、shops[].conf=その日の案内板確認（文字列=営業、"!"始まり=休業、残りが時間帯メモ）。圧縮表記: src数値=案内所/shop/数値/、addrは「新島村」省略、url"@"始まり=instagram.com/以降、tel4桁=04992-5-以降。PHOTOSはuploads/以降のパスを","区切り（"|alt|WxH"省略可、既定alt=店名・600x375）。 */
+const BOARD = {
+date: "2026-12-16",
+lastCheck: {checkedAt:"2026-12-16T07:59:42.665Z", confirmedCount:17, date:"2026-12-16", ok:true, slot:"evening", source:"x",
+summary:"X @niijima_info のミラーで12/16付「本日の飲食店情報」案内板2枚（前日夕方の「明日のモーニング・ランチ・テイクアウト情報」も同一ボード）を確認し、営業17店を記録しました。本日夕方の「明日の…」投稿は12/17分として除外し、本日分の休業等の追加更新は確認時点ではありませんでした。"},
+checksToday: [
+{slot:"evening", ok:true, source:"x"},
+{slot:"noon", ok:false, source:"instagram"}
+],
+shopsUpdatedAt: "2026-12-16T05:52:52.070Z",
+shops: [
+{id:20,name:"1992 by ニイジマサイダー",addr:"本村4-3−16",cats:["cafe","dinner"],closed:"平日",wd:[1,2,3,4,5],hours:"9:00-18:30",tel:"050-3551-1992",url:"@islandscider/",src:2992,lat:34.373691,lng:139.257531},
+{id:38,name:"BAR 桶庄",addr:"本村4-3-6",cats:["bar"],closed:"不定休",hours:"20:30-24:00",tel:"080-1269-9750",url:"@niijima.okeshou/",src:2942,lat:34.374352,lng:139.256225},
+{id:1,name:"CAFÉ BENI",addr:"東京都新島村本村6-1",cats:["morning","takeout","cafe"],closed:"水曜日",wd:[3],hours:"8:00-17:00",tel:"0055",url:"https://niijima-beniya.com/",src:2487,lat:34.375652,lng:139.25389},
+{id:60,name:"ITOHYA",addr:"本村1-8-14",cats:["etcshop"],hours:"9:30~18:30",src:3230,lat:34.376971,lng:139.255783},
+{id:21,name:"MAYUKA",addr:"本村5-7-14",cats:["cafe"],closed:"月・火曜日",wd:[1,2],hours:"14:00-18:00",tel:"0538",src:2985,lat:34.370732,lng:139.254817},
+{id:49,name:"OIGIE Shop",addr:"本村1-7-6",cats:["souvenirshop"],closed:"不定休",hours:"10:00~17:00",url:"http://oigie-niijima.com/",src:3213,lat:34.377341,lng:139.255797},
+{id:4,name:"POOL",addr:"本村2-9-23",cats:["lanch","cafe"],closed:"木・金",wd:[4,5],hours:"10:00-15:30(l.o.15:00)",tel:"0048",url:"@pool_island_cafe/",src:2998,lat:34.381721,lng:139.255844,conf:"ランチ11:00-14:00／カフェ10:00-15:30"},
+{id:39,name:"PUB クロンボ",addr:"本村1-13-11",cats:["bar"],closed:"木曜日",wd:[4],hours:"20:00-25:00",tel:"1626",url:"@niijima_kuronbo/",src:2939,lat:34.376671,lng:139.254593},
+{id:29,name:"STEAK HOUSE 白砂",addr:"本村6-2-15",cats:["dinner"],closed:"GW・お盆・毎週土日のみ営業",wd:[1,2,3,4,5],hours:"18：00-21：00（L.O.21:00）",tel:"1331",src:3038,lat:34.375463,lng:139.253786},
+{id:61,name:"Sol",addr:"本村6-1-2",cats:["etcshop"],closed:"木曜日",wd:[4],hours:"9:00~18:00",tel:"Instagramよりお電話お願いします",url:"@niijima_in_the_sea/",src:5234,lat:34.375646,lng:139.254739},
+{id:28,name:"arato_Cafe_Bar",addr:"本村4-2−11",cats:["dinner"],closed:"日・月・祝",wd:[0,1],hours:"18:00-22:00（L.O. フード:21:00,ドリンク:21:30）",tel:"0120",url:"@arato_cafe_bar/",src:3046,lat:34.373971,lng:139.257931},
+{id:3,name:"NiiF",addr:"字黒根 船客待合所2階",cats:["lanch","takeout","cafe"],closed:"火・水・木",wd:[2,3,4],hours:"10:30-14:30",url:"@niif_niijima/",src:6306,lat:34.367327,lng:139.244393,susp:true},
+{id:7,name:"がんば食堂",addr:"本村1-9-4",cats:["lanch","takeout"],closed:"不定期",hours:"11:00~14:00",tel:"04992-7-5539",url:"@niijima.ganbarujyan_2025/",src:5693,lat:34.376848,lng:139.254241,susp:true},
+{id:13,name:"あったか弁当 勝右エ門（カチー）",addr:"本村5-1-13",cats:["takeout"],closed:"日曜 午後",wd:[],hours:"10:00-18:00",tel:"0520",src:2962,lat:34.375085,lng:139.254778,conf:"テイクアウト10:00-18:00"},
+{id:41,name:"いさば家",addr:"黒根2-1 船客待合所内",cats:["souvenirshop","shop"],closed:"なし",wd:[],hours:"8:30~16:00(季節によって変動)",tel:"2320",src:3201,lat:34.367327,lng:139.244393},
+{id:2,name:"かじやベーカリー",addr:"本村1-8-6",cats:["morning","takeout"],closed:"火",wd:[2],hours:"7:00-18:30",tel:"0179",url:"@kajiyabakery/",src:2971,lat:34.376757,lng:139.255303,conf:"朝ごはん07:00-18:30／テイクアウト07:00-18:30"},
+{id:56,name:"くさやの里",addr:"川原403",cats:["kusayashop"],closed:"土・日・祝",wd:[0,6],hours:"8:30~17:00(見学可能な曜日と時間も同様)",tel:"1333",url:"https://niijimakusaya.com/",src:4258,lat:34.369257,lng:139.262744},
+{id:32,name:"とりてつ",addr:"本村9",cats:["dinner"],closed:"月曜日",wd:[1],hours:"17:00-22:00",url:"@niijima.toritetsu/",src:3034,lat:34.37561,lng:139.253124,conf:"夜17:00-22:00"},
+{id:10,name:"どさん子 新島店",addr:"本村6-2-14",cats:["lanch","dinner"],closed:"水曜日（時期によって水・木定休）",wd:[3],hours:"ランチ：11:00-14:00（L.O.13:30）",tel:"0823",src:3070,lat:34.375585,lng:139.253592},
+{id:11,name:"みかさ",addr:"本村6-4-4",cats:["lanch","takeout"],closed:"木・日(変動あり)",wd:[0,4],hours:"10:00-13:30（売り切れ次第終了）",tel:"080-1390-7043／090-5827-3408",url:"@mikasa_niijima/",src:3056,lat:34.374043,lng:139.253761},
+{id:19,name:"もやいずキッチン",addr:"本村5-6-5",cats:["takeout"],closed:"日・月",wd:[0,1],hours:"10:30-売り切れ次篤終了",tel:"1486",url:"https://sentakuya-m.com/",src:2953,lat:34.372946,lng:139.254053,conf:"テイクアウト10:30-14:00"},
+{id:48,name:"よこた商店",addr:"本村1-8-12",cats:["etcshop","shop"],closed:"不定休",hours:"船の着発時間はタクシー対応によりお店を閉めているときがあります。",tel:"0375",src:3215,lat:34.377096,lng:139.255275},
+{id:27,name:"れすとはうす みんと",addr:"瀬戸山120 新島親水公園",cats:["lanch","cafe"],closed:"不定休",hours:"11:00-16:00（L.O.15:30）",tel:"1772",url:"@niijima_rest8/",src:2520,lat:34.362797,lng:139.254628,conf:"ランチ10:00-16:00／カフェ10:00-16:00（冬期11:00-15:30）"},
+{id:22,name:"エトセトラ",addr:"本村1-9-6",cats:["cafe","bar"],closed:"営業情報をInstagramストーリズにて毎朝告知",hours:"カフェ10:00-16:00（L.O.15:30）",tel:"04992-7-5176",url:"@niijima.etcetera/",src:2988,lat:34.376838,lng:139.253812},
+{id:42,name:"カネモ商店",addr:"本村1-5-6",cats:["shop"],closed:"木曜日",wd:[4],hours:"8:00～20:00",tel:"0041",src:3226,lat:34.376782,lng:139.25355},
+{id:23,name:"カラオケBAR がんばるじゃん",addr:"本村1-9-4",cats:["cafe","bar"],closed:"火",wd:[2],hours:"平日 20:00~24:00",tel:"04992-7-5539",url:"@niijima.ganbarujyan_2025/",src:5694,lat:34.376848,lng:139.254241,conf:"Bar20:00-24:（終了分の数字はピンで判読不可）"},
+{id:24,name:"クロベェスタンド",addr:"本村6-2-14",cats:["cafe"],closed:"平日（GW・夏期は毎日営業）",wd:[1,2,3,4,5],hours:"11:00-14:00（L.O.13:30）／18:00-21:00 L.O.20:00",tel:"0823",url:"@kurobei_stand/",src:2982,lat:34.375585,lng:139.253592},
+{id:30,name:"サンシャイン",addr:"本村6-1",cats:["dinner"],closed:"日・月",wd:[0,1],hours:"18:00-22:00",tel:"080-3713-4157",url:"@niijima_sunshine/",src:3011,lat:34.375227,lng:139.254564},
+{id:64,name:"ザ★ナギサ",addr:"東京都新島村本村1-9-5",cats:["dinner"],closed:"火曜日・第2・4月曜日",wd:[2],nth:[{weekday:1,weeks:[2,4]}],hours:"16:00〜21:00（L.O.）22:00閉店",tel:"04992-7-5212",url:"@_u/thenagisa2026",src:"https://www.instagram.com/_u/thenagisa2026",lat:34.376974,lng:139.253906,manual:true},
+{id:15,name:"ダイエイ",addr:"若郷7-2",cats:["takeout","shop"],closed:"なし",wd:[],hours:"8:30-19:00",tel:"0716",url:"@daieiwakago/",src:2958,lat:34.419932,lng:139.281707,conf:"テイクアウト08:30-19:00"},
+{id:59,name:"ドラッグまえだ",addr:"本村4-3-10",cats:["pharmacy"],closed:"火曜日",wd:[2],hours:"10:00~13:00、15:00~18:00",tel:"0058",src:3233,lat:34.373827,lng:139.256339},
+{id:34,name:"ニュープラザ",addr:"本村4-5-10",cats:["dinner"],closed:"木曜日",wd:[4],hours:"17:00-22:00",tel:"0005",url:"@niijima_newplaza/",src:3004,lat:34.372804,lng:139.257508},
+{id:26,name:"バグース",addr:"船客待合所駐車場",cats:["cafe"],closed:"雨・台風の荒天時",hours:"9:00-17:00(夏季のみ営業)",tel:"090-5569-0825",src:2932,lat:34.367327,lng:139.244393},
+{id:63,name:"プラザ",addr:"本村4-5-10　1F",cats:["etcshop"],closed:"火曜日",wd:[2],hours:"9:00~17:00(夏期は18:00まで)",tel:"1066",src:4255,lat:34.372804,lng:139.257508},
+{id:17,name:"マルマン",addr:"本村5-5-10",cats:["supermarket","takeout"],closed:"日曜日　(年末・夏休みは営業）",wd:[0],hours:"9:00〜19:00",tel:"0222",src:3166,lat:34.373343,lng:139.254142,conf:"テイクアウト09:00-19:00"},
+{id:52,name:"モヤイ物語",addr:"〒100-0402 東京都新島村本村3-8-8",cats:["souvenirshop"],src:3959,lat:34.373946,lng:139.258378},
+{id:5,name:"一本松食堂",addr:"川原204",cats:["lanch","takeout","dinner"],closed:"不定休",hours:"ランチ：11:30-13:30（L.O.13:30）",tel:"1808",url:"@niijima.ipponmatsu/",src:3074,lat:34.370834,lng:139.266441},
+{id:18,name:"三佳商店",addr:"本村6-1-4",cats:["takeout","shop"],closed:"水曜日",wd:[3],hours:"8:00-19:00",tel:"0122",src:2948,lat:34.375543,lng:139.254364},
+{id:57,name:"丸五商店",addr:"本村2-2-9",cats:["kusayashop"],closed:"日曜日",wd:[0],hours:"8:30〜18:00",tel:"TEL:04992-5-0139／FAX:04992-5-1346",src:3189,lat:34.378096,lng:139.256181},
+{id:35,name:"二宮",addr:"本村3-3-11",cats:["dinner"],closed:"不定休",hours:"完全予約制",tel:"0780",url:"@futamiya_niijima/",src:3018,lat:34.376088,lng:139.258222},
+{id:14,name:"健寿司",addr:"本村6-5-1",cats:["takeout"],closed:"不定休",tel:"1047",src:2950,lat:34.372268,lng:139.253708},
+{id:44,name:"前仙商店",addr:"若郷4-5",cats:["shop"],closed:"なし",wd:[],hours:"7:30~22:00",tel:"0721",src:3228,lat:34.421217,lng:139.282817},
+{id:45,name:"前忠商店",addr:"本村5-1-12",cats:["souvenirshop","fishing","rentalcycle","shop"],closed:"なし",wd:[],hours:"8:00～20:00",tel:"TEL:04992-5-0419／FAX:04992-5-0955",url:"https://r.goope.jp/sr-13-1336310019/",src:3169,lat:34.374971,lng:139.255003},
+{id:58,name:"吉山商店",addr:"本村1-6-8",cats:["kusayashop","rentalcycle"],closed:"無し※臨時休業あり",wd:[],hours:"8:00〜17:00(7,8月は7:30~18:00)",tel:"TEL:04992-5-0039／FAX:04992-5-1154",url:"https://r.goope.jp/sr-13-1336310033/",src:3184,lat:34.377502,lng:139.253861},
+{id:12,name:"夕濱亭",addr:"本村6-1-5",cats:["lanch","dinner"],closed:"不定休",hours:"ランチ：11:30-13:30（L.O.13:00）",tel:"1308",src:3061,lat:34.375546,lng:139.254167},
+{id:40,name:"大使館倶楽部",addr:"本村4-1-15",cats:["bar"],closed:"日曜・月曜",wd:[0,1],hours:"20:00-24:00（ドリンクL.O.23:30）",tel:"1019",src:2936,lat:34.375324,lng:139.25645,conf:"Bar20:00-24:00"},
+{id:46,name:"宮川商店",addr:"本村1-8-8",cats:["shop"],closed:"木曜日",wd:[4],hours:"9:00~18:30",tel:"TEL:04992-5-0123／FAX:04992-5-0123",src:3224,lat:34.376793,lng:139.254828},
+{id:47,name:"山文商店",addr:"本村6-10-12",cats:["souvenirshop","fishing","shop"],tel:"0576",src:3167,lat:34.376041,lng:139.253342},
+{id:31,name:"島酒場 一",addr:"本村6-4-16",cats:["dinner"],closed:"日曜日",wd:[0],hours:"17:00-21:45",tel:"04992-7-5316",url:"https://www.sagaramaru.com/shimasakabaichi",src:5610,lat:34.373232,lng:139.252872,conf:"夜17:00-21:45"},
+{id:9,name:"島食堂マルゴー",addr:"本村6-10-2",cats:["lanch","dinner"],closed:"月・火曜日(7.8.9月は無休)",wd:[1,2],hours:"モーニング：7:00- 9:00（L.O.8:30）モーニングは主にGWに営業",tel:"04992-7-5180",url:"@0505marugo/",src:3079,lat:34.375728,lng:139.253407,conf:"ランチ11:00-14:00／夜17:30-20:30"},
+{id:16,name:"新島ストア",addr:"本村5-7-12",cats:["supermarket","takeout"],closed:"木曜日",wd:[4],hours:"9:00〜19:00",tel:"TEL:04992-5-1068／FAX:04992-5-1366",src:3165,lat:34.370393,lng:139.255542,conf:"テイクアウト09:00-19:00"},
+{id:25,name:"新島村農業協同組合",addr:"本村1-5-9",cats:["cafe","shop"],closed:"土曜日",wd:[6],hours:"8:30-17:00",tel:"0046",url:"https://niijima-noukyo.or.jp/",src:2975,lat:34.376582,lng:139.253419,conf:"カフェ08:30-17:00"},
+{id:51,name:"新島空港売店",addr:"字川原飛行場",cats:["souvenirshop"],closed:"元旦",wd:[],hours:"8:30〜12:00",tel:"0842",url:"@niinen1987/",src:3205,lat:34.370404,lng:139.269456},
+{id:33,name:"日本橋",addr:"本村1-3-6",cats:["dinner"],closed:"水曜日",wd:[3],hours:"17:00-22:00",tel:"1890",src:3015,lat:34.376052,lng:139.254122},
+{id:53,name:"有限会社エレガンス",addr:"本村5-5-17",cats:["souvenirshop","rentalcycle"],closed:"不定休",hours:"夏期8:00〜23:00",tel:"1316",url:"https://elegance-niijima.p-kit.com/",src:3177,lat:34.374927,lng:139.254764},
+{id:8,name:"栄寿司",addr:"本村5-2-9",cats:["lanch","dinner"],closed:"不定休",hours:"11:30-14:00（ネタが無くなり次第終了）",tel:"1539",src:3066,lat:34.374796,lng:139.255222,conf:"夜18:00-（状況により変動）"},
+{id:6,name:"梅与",addr:"本村1-7-11",cats:["lanch"],closed:"不定休",hours:"ランチ：11:30-13:30 （L.O.13:00）",tel:"0143",url:"https://niijima.or.jp/umeyo/",src:3054,lat:34.377274,lng:139.254956},
+{id:54,name:"池太商店",addr:"本村6-3-3",cats:["kusayashop"],closed:"日曜日",wd:[0],hours:"8:30〜19:00",tel:"TEL:04992-5-0118／FAX:04992-5-0388",url:"http://iketa.com/",src:3191,lat:34.374116,lng:139.254161},
+{id:50,name:"池村製菓",addr:"本村4-3-8",cats:["souvenirshop"],closed:"年中無休",wd:[],hours:"8:00-18:00",tel:"0918",url:"@ikemuraseika/?hl=ja",src:3235,lat:34.374021,lng:139.256056},
+{id:37,name:"焼き鳥 大三",addr:"本村5-3-1",cats:["dinner"],closed:"水曜日",wd:[3],hours:"17:30-22:00",tel:"0109",url:"@yakitori_daisan36niijima/",src:3023,lat:34.374021,lng:139.255853,conf:"夜17:30-22:00"},
+{id:36,name:"焼肉 上々",addr:"本村6-4-16",cats:["dinner"],closed:"火曜日",wd:[2],hours:"17:00-21:30",tel:"04992-7-5315",url:"https://www.sagaramaru.com/yakinikujoujou",src:5609,lat:34.373232,lng:139.252872,conf:"夜17:00-21:30"},
+{id:43,name:"紅谷",addr:"本村6-1-6",cats:["souvenirshop","shop"],closed:"水曜日",wd:[3],hours:"7:30〜19:30",tel:"TEL:04992-5-0055／FAX:04992-5-1588",url:"https://niijima-beniya.com/",src:3171,lat:34.375652,lng:139.25389},
+{id:55,name:"菊孫商店",addr:"本村3-1-2",cats:["kusayashop"],closed:"なし",wd:[],hours:"8:30〜18:30",tel:"TEL:0120-041-938／FAX:04992-5-0040",url:"https://www.rakuten.co.jp/kikumago/",src:3195,lat:34.377249,lng:139.257753},
+{id:62,name:"酒屋の宮原",addr:"本村1-1-5",cats:["etcshop"],closed:"日曜日",wd:[0],hours:"10:00～19:00",tel:"0016",url:"@sakaya.miyahara",src:3182,lat:34.376504,lng:139.257381}
+]
+};
+
+const PHOTOS={20:"2025/01/01-55.jpg,2025/01/02-50.jpg,2025/01/03-34.jpg",38:"2025/01/okesho01-1.jpg,2025/01/02-12.jpg",1:"2025/01/IMG_6117-1040x650.jpg,2025/01/IMG_6322-1040x650.jpg,2025/01/IMG_6368-1040x650.jpg,2025/01/IMG_6507-1040x650.jpg,2025/01/IMG_6290-1040x650.jpg,2025/01/IMG_6036-1040x650.jpg",60:"2025/01/02-92.jpg,2025/01/01-99.jpg,2025/01/03-69.jpg",21:"2025/01/01-53.jpg,2025/01/02-49.jpg",49:"2025/01/01-98.jpg,2025/01/02-88.jpg,2025/01/03-66.jpg,2025/01/04-36.jpg",4:"2025/01/01-56.jpg,2025/01/02-51.jpg,2025/01/06-23.jpg,2025/01/07-13.jpg,2025/01/03-35.jpg,2025/01/04-18.jpg",39:"2025/01/01-43.jpg,2025/01/02-40.jpg",29:"2025/01/01-64.jpg,2025/01/04-22.jpg,2025/01/02-59.jpg,2025/01/03-42.jpg,2025/01/05-15.jpg,2025/01/06-8.jpg",61:"2025/07/3e393c6d05979172d4968fd973af982b-1040x650.jpg,2025/07/533087663_768155989033693_2721677390192317101_n-1040x650.jpg,2025/07/529016898_1286246283148898_2933521546608321851_n-1040x650.jpg,2025/07/530805990_1298921798611723_8814304523056784276_n-1040x650.jpg,2025/07/4680251653583e2534c32b5886268737-1040x650.jpg",28:"2025/01/01-65.jpg,2025/01/02-60.jpg,2025/01/04-23.jpg,2025/01/05-16.jpg,2025/01/06-9.jpg,2025/01/07-5.jpg",3:"2026/04/niif-1040x650.jpg|【休業中】NiiF,2026/04/60c010684bbd23aeef6fdccf856766ba-1040x650.jpg|【休業中】NiiF,2026/04/9f9bc12294458c90da08ea3d1a39518f-1040x650.jpg|【休業中】NiiF,2026/04/00abbcea12740e5cc9085d4a68bf0d5d-1040x650.jpg|【休業中】NiiF,2026/04/17c94090a58350162de601b1cb831930-1040x650.jpg|【休業中】NiiF",7:"2025/12/IMG_1483-1040x650.jpg|【休業中】がんば食堂,2025/12/IMG_1465-1040x650.jpg|【休業中】がんば食堂,2025/12/IMG_1467-1040x650.jpg|【休業中】がんば食堂,2025/12/IMG_1468-1040x650.jpg|【休業中】がんば食堂",13:"2025/01/07-12.jpg,2025/01/08-6.jpg,2025/01/09-1.jpg,2025/01/01-49.jpg,2025/01/02-45.jpg,2025/01/03-30-466x650.jpg|あったか弁当 勝右エ門メニュー日本語01|466x650",41:"2025/01/01-79.jpg,2025/01/02-74.jpg,2025/01/03-55.jpg,2025/01/935eaf19b95d155ffaa100318529cde3-1-1040x650.jpg,2025/01/64e53646ac13ded80e792e7201c872ee-1040x650.jpg,2025/01/fcfa262407a3118f4dc07f95ed40b0f1-1040x650.jpg",2:"2025/01/01-50.jpg,2025/01/02-46.jpg,2025/01/03-31.jpg",56:"2025/03/e76f7194d7c93d2fde7e0fdeee954964-1040x650.jpg",32:"2025/01/01-63.jpg,2025/01/02-58.jpg,2025/01/03-41.jpg",10:"2025/01/01-69.jpg,2025/01/02-64.jpg,2025/01/03-47.jpg",11:"2025/01/S_mikasa_n-960x650.jpg||600x407,2025/01/S_mikasa_n2-960x650.jpg||600x407,2025/01/01-66.jpg,2025/01/03-44.jpg,2025/01/S__172081-1040x650.jpg,2025/01/05-36.jpg",19:"2025/01/01-48.jpg,2025/01/02-43.jpg",48:"2025/01/01-82.jpg,2025/01/02-77.jpg,2025/01/03-58.jpg",27:"2025/01/resthouse02.jpg,2025/01/resthouse.jpg,2025/01/115-1-1040x650.jpg,2025/01/05-11.jpg,2025/01/39-1040x650.jpg",22:"2025/01/01-54.jpg,2025/01/05-1.jpg,2025/01/03-33.jpg,2025/01/02-4.jpg",42:"2025/01/02-90.jpg,2025/01/01-84.jpg",23:"2025/12/10-1040x650.jpg,2025/12/3E14C67E-6FC9-43E4-A9DB-0B84123EC20D-1040x650.jpg",24:"2025/01/01-52.jpg,2025/01/02-48.jpg",30:"2025/01/4595299c211d2757805b30e812153cd0-1040x650.jpg,2025/01/02-53.jpg,2025/01/03-37.jpg,2025/01/04-58.jpg",15:"2025/01/21-1-1040x650.jpg,2025/01/02-44.jpg,2025/01/03-29.jpg,2025/01/04-14.jpg",59:"2025/01/01-87.jpg",34:"2025/01/01-57.jpg,2025/01/02-52.jpg,2025/01/03-36.jpg,2025/01/04-19.jpg,2025/01/05-13.jpg,2025/01/06-7.jpg",26:"2025/01/01-41.jpg,2025/01/02-38.jpg,2025/01/03-27.jpg",63:"2025/03/puraza-1040x650.jpg,2025/03/S__10764382-1040x650.jpg,2025/03/S__10764383-1040x650.jpg,2025/03/S__10764379-1040x650.jpg",17:"2025/01/IMG_0375.jpg,2025/01/02-114.jpg,2025/01/03-91.jpg,2025/01/04-57.jpg,2025/01/05-35.jpg",52:"2025/02/79f8c3e2ba4b72fb88c3cd06d42dd977-1040x650.jpg,2025/02/3fad678d1f84648092b55ba2af6cf29e-1040x650.jpg,2025/02/cd699436b7d4676117092a60ff0ed3f8-1040x650.jpg",5:"2025/01/01-70.jpg,2025/01/02-65.jpg,2025/01/03-48.jpg,2025/01/04-26.jpg",18:"2025/01/01-46.jpg,2025/01/02-113.jpg,2025/01/03-90.jpg,2025/01/04-56.jpg,2025/01/05-34.jpg",57:"2025/01/01-97.jpg,2025/01/02-86.jpg,2025/01/03-64.jpg,2025/01/04-32.jpg",35:"2025/01/01-60.jpg,2025/01/02-55.jpg,2025/01/03-38.jpg,2025/01/04-20.jpg",14:"2025/01/01-47.jpg,2025/01/02-42.jpg",44:"2025/01/02-91.jpg,2025/01/01-85.jpg,2025/01/04-37.jpg",45:"2025/01/IMG_5085-1040x650.jpeg,2025/01/02-67.jpg",58:"2025/01/01-75.jpg,2025/01/03-52.jpg,2025/01/02-70.jpg,2025/01/04-35.jpg",12:"2025/01/02-62.jpg,2025/01/01-67.jpg,2025/01/03-45.jpg,2025/01/04-25.jpg",40:"2025/01/01-42.jpg,2025/01/02-39.jpg",46:"2025/01/03-67.jpg,2025/01/02-89.jpg",47:"2025/01/01-72.jpg,2025/01/02-68.jpg",31:"2025/01/01-62.jpg,2025/10/d26dcd7f-6881-4e25-a583-f5f2c4ceec641-1040x650.jpg,2025/10/0a09cd24-a1ea-426f-be42-7c8c81c2fd5c1-1040x650.jpg,2025/10/52ab9d41-f311-4393-ab14-48c43cd5913d1-1040x650.jpg,2025/10/ae2ead87-6dd2-4b6d-9227-fe1d84e69bb41-1040x650.jpg",9:"2025/01/01-71.jpg,2025/01/02-66.jpg,2025/01/03-49.jpg,2025/01/04-27.jpg,2025/01/05-17-443x650.jpg|マルゴーメニュー01|443x650,2025/01/06-10-443x650.jpg|マルゴーメニュー02|443x650",16:"2025/01/03-28.jpg,2025/01/06-22.jpg,2025/01/05-33.jpg,2025/01/04-55.jpg,2025/01/02-41.jpg,2025/01/01-45.jpg",25:"2025/01/01-51.jpg,2025/01/02-47.jpg,2025/01/03-32.jpg,2025/01/04-17.jpg,2025/01/05-10.jpg",51:"2025/01/01-80.jpg,2025/01/02-75.jpg,2025/01/03-56.jpg",33:"2025/01/01-59.jpg,2025/01/02-54.jpg",53:"2025/01/01-73.jpg,2025/01/02-69.jpg,2025/01/03-51.jpg,2025/01/04-28.jpg",8:"2025/01/01-68.jpg,2025/01/02-63.jpg,2025/01/03-46.jpg",6:"2025/01/top-6.jpg,2025/01/02-112.jpg,2025/01/03-89.jpg,2025/01/04-54.jpg,2025/01/05-32.jpg,2025/01/117014-1040x650.jpg",54:"2025/01/01-76.jpg,2025/01/04-33.jpg,2025/01/05-19.jpg,2025/01/06-11.jpg,2025/01/07-6.jpg,2025/01/08-3.jpg",50:"2025/01/01-88.jpg,2025/01/02-78.jpg,2025/01/03-59.jpg,2025/01/04-29.jpg",37:"2025/01/01-61.jpg,2025/01/02-56.jpg,2025/01/03-39.jpg,2025/01/04-21.jpg,2025/01/05-14.jpg",36:"2025/10/f1beefe30f19d84800c82f248d1cc7ad-1040x650.jpg,2025/10/c92e2a629b6aa0a9523323b9f31eafae-1040x650.jpg,2025/10/08334cea5c0db6768f958f22183c70c3-1040x650.jpg,2025/10/270c0edc16269500e7706db0e54e57db-1040x650.jpg,2025/10/9ff121ea410d474d1bbc7ad1ca3bf92f-1040x650.jpg,2025/10/DSC03951-1040x650.jpg",43:"2025/01/IMG_0877.jpg,2025/01/IMG_6290-1040x650.jpg,2025/01/IMG_6036-1040x650.jpg,2025/01/03-50.jpg",55:"2025/01/02-87.jpg,2025/01/01-77.jpg,2025/01/03-65.jpg,2025/01/04-34.jpg,2025/01/05-20.jpg,2025/01/06-12.jpg",62:"2025/01/01-74.jpg,2025/01/05-18.jpg,2025/01/03-63.jpg,2025/01/04-31.jpg,2025/01/02-85.jpg"};
+BOARD.shops.forEach(s=>{if(typeof s.src==="number")s.src="https://niijima-info.jp/shop/"+s.src+"/";if(s.addr&&!/^(東京都|〒|船客)/.test(s.addr))s.addr="新島村"+s.addr;if(s.url&&s.url[0]==="@")s.url="https://www.instagram.com/"+s.url.slice(1);if(s.tel&&/^\d{4}$/.test(s.tel))s.tel="04992-5-"+s.tel;if(typeof s.conf==="string")s.conf={status:s.conf[0]==="!"?"closed":"open",note:s.conf.replace(/^!/,"")};});
+
+const UNKNOWN = {
+ranges: [],
+openEndedStart: null,
+canJudgeBefore: false,
+canJudgeFinished: false,
+};
+
+function normalize(text) {
+return text
+.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
+.replace(/：/g, ":")
+.replace(/[〜～~]/g, "-")
+.replace(/[－−–—―]/g, "-")
+.replace(/．/g, ".");
+}
+const RANGE_RE = /(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/g;
+const TIME_RE = /(\d{1,2}):(\d{2})/g;
+function toMinutes(hour, minute) {
+const h = Number(hour);
+const m = Number(minute);
+if (m > 59 || h > 29)
+return null;
+return h * 60 + m;
+}
+function mergeRanges(ranges) {
+const sorted = [...ranges].sort((a, b) => a.start - b.start || a.end - b.end);
+const merged = [];
+for (const range of sorted) {
+const last = merged[merged.length - 1];
+if (last && range.start <= last.end) {
+last.end = Math.max(last.end, range.end);
+}
+else {
+merged.push({ ...range });
+}
+}
+return merged;
+}
+
+function parseHoursText(rawText, month, weekday) {
+let text = normalize(rawText);
+if (/季節によって変動|時期によって|季節により変動/.test(text))
+return UNKNOWN;
+if (/GW|ゴールデンウィーク|お盆/.test(text))
+return UNKNOWN;
+if (/^(夏期|夏季|冬期|冬季|GW|ゴールデンウィーク|お盆)/.test(text.trim()))
+return UNKNOWN;
+if (/(夏季|夏期|冬季|冬期|期間限定)のみ営業|のみ営業/.test(text))
+return UNKNOWN;
+if (/平日/.test(text) && (weekday === 0 || weekday === 6))
+return UNKNOWN;
+if (/土日祝|土・日・祝|週末/.test(text) && weekday >= 1 && weekday <= 5)
+return UNKNOWN;
+let canJudgeBefore = true;
+let canJudgeFinished = true;
+const monthAlt = text.match(/[（(]\s*([\d,、・\s]+)月は\s*(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})\s*[）)]/);
+if (monthAlt) {
+const months = (monthAlt[1] ?? "")
+.split(/[^0-9]/)
+.filter(Boolean)
+.map(Number);
+const altStart = toMinutes(monthAlt[2] ?? "", monthAlt[3] ?? "");
+const altEnd = toMinutes(monthAlt[4] ?? "", monthAlt[5] ?? "");
+text = text.replace(monthAlt[0], "");
+if (months.includes(month)) {
+if (altStart === null || altEnd === null)
+return UNKNOWN;
+const end = altEnd <= altStart ? altEnd + 1440 : altEnd;
+return {
+ranges: [{ start: altStart, end }],
+openEndedStart: null,
+canJudgeBefore: true,
+canJudgeFinished: true,
+};
+}
+}
+if (/(夏期|夏季|冬期|冬季)は/.test(text)) {
+canJudgeFinished = false;
+text = text.replace(/[（(][^）)]*(夏期|夏季|冬期|冬季)[^）)]*[）)]/g, "");
+}
+text = text
+.replace(/[（(][^）)]*(?:l\.?\s*o\.?|ラストオーダー)[^）)]*[）)]/gi, "")
+.replace(/(?:l\.?\s*o\.?|ラストオーダー)\s*:?\s*\d{1,2}:\d{2}/gi, "")
+.replace(/(?:l\.?\s*o\.?|ラストオーダー)/gi, "");
+let closingOverride = null;
+const closingMatch = text.match(/(\d{1,2}):(\d{2})\s*閉店/);
+if (closingMatch) {
+closingOverride = toMinutes(closingMatch[1] ?? "", closingMatch[2] ?? "");
+text = text.replace(closingMatch[0], "");
+}
+const ranges = [];
+for (const m of text.matchAll(RANGE_RE)) {
+const start = toMinutes(m[1] ?? "", m[2] ?? "");
+const rawEnd = toMinutes(m[3] ?? "", m[4] ?? "");
+if (start === null || rawEnd === null || start >= 1440)
+return UNKNOWN;
+const end = rawEnd <= start ? rawEnd + 1440 : rawEnd;
+if (end - start > 18 * 60)
+return UNKNOWN;
+const after = text.slice((m.index ?? 0) + m[0].length, (m.index ?? 0) + m[0].length + 2);
+if (after.startsWith("頃"))
+canJudgeFinished = false;
+ranges.push({ start, end });
+}
+const withoutRanges = text.replace(RANGE_RE, "");
+const strayTimes = [...withoutRanges.matchAll(TIME_RE)];
+let openEndedStart = null;
+if (strayTimes.length > 0) {
+const openEnded = withoutRanges.match(/(\d{1,2}):(\d{2})\s*-/);
+if (ranges.length === 0 && strayTimes.length === 1 && openEnded) {
+openEndedStart = toMinutes(openEnded[1] ?? "", openEnded[2] ?? "");
+if (openEndedStart === null || openEndedStart >= 1440)
+return UNKNOWN;
+return { ranges: [], openEndedStart, canJudgeBefore, canJudgeFinished: false };
+}
+canJudgeFinished = false;
+if (ranges.length === 0)
+return UNKNOWN;
+}
+if (ranges.length === 0)
+return UNKNOWN;
+const merged = mergeRanges(ranges);
+if (closingOverride !== null) {
+const first = merged[0];
+if (!first)
+return UNKNOWN;
+const end = closingOverride <= first.start ? closingOverride + 1440 : closingOverride;
+return {
+ranges: [{ start: first.start, end }],
+openEndedStart: null,
+canJudgeBefore,
+canJudgeFinished,
+};
+}
+return { ranges: merged, openEndedStart: null, canJudgeBefore, canJudgeFinished };
+}
+
+function isPartialLabel(text) {
+return /ランチ|モーニング|朝ごはん|カフェ|テイクアウト|お弁当|夜ごはん|ディナー|居酒屋|スナック|bar/i.test(text);
+}
+const DAYTIME_CATEGORIES = new Set(["morning", "lanch", "cafe", "takeout"]);
+const EVENING_CATEGORIES = new Set(["dinner", "bar"]);
+
+function applyPartialLabelLimits(parsed, labelText, categories) {
+if (!isPartialLabel(labelText))
+return parsed;
+const hasDaytime = categories.some((c) => DAYTIME_CATEGORIES.has(c));
+const hasEvening = categories.some((c) => EVENING_CATEGORIES.has(c));
+let { canJudgeBefore, canJudgeFinished } = parsed;
+const eveningLabel = /夜ごはん|ディナー|居酒屋|スナック|bar/i.test(labelText);
+const daytimeLabel = /ランチ|モーニング|朝ごはん|カフェ|テイクアウト|お弁当/.test(labelText);
+if (daytimeLabel && hasEvening)
+canJudgeFinished = false;
+if (eveningLabel && hasDaytime)
+canJudgeBefore = false;
+return { ...parsed, canJudgeBefore, canJudgeFinished };
+}
+
+function resolveHours(hoursText, confirmedNote, categories, month, weekday) {
+const fromHp = hoursText ? parseHoursText(hoursText, month, weekday) : UNKNOWN;
+if (confirmedNote && /\d{1,2}:\d{2}/.test(normalize(confirmedNote))) {
+const fromNote = parseHoursText(confirmedNote, month, weekday);
+if (fromNote.ranges.length > 0 || fromNote.openEndedStart !== null) {
+let resolved = fromNote;
+if (fromNote.ranges.length <= 1) {
+resolved = applyPartialLabelLimits(resolved, confirmedNote, categories);
+if (resolved.canJudgeFinished && isPartialLabel(confirmedNote) && fromHp.ranges.length > 0 && fromNote.ranges.length > 0) {
+const noteEnd = Math.max(...fromNote.ranges.map((r) => r.end));
+const hpEnd = Math.max(...fromHp.ranges.map((r) => r.end));
+if (hpEnd > noteEnd)
+resolved = { ...resolved, canJudgeFinished: false };
+}
+if (!resolved.canJudgeBefore && fromHp.ranges.length > 0) {
+const noteStart = fromNote.ranges.length > 0
+? Math.min(...fromNote.ranges.map((r) => r.start))
+: fromNote.openEndedStart;
+const hpStart = Math.min(...fromHp.ranges.map((r) => r.start));
+if (noteStart !== null && hpStart >= noteStart) {
+resolved = { ...resolved, canJudgeBefore: true };
+}
+}
+}
+return resolved;
+}
+return UNKNOWN;
+}
+if (hoursText && fromHp.ranges.length === 1) {
+const normalized = normalize(hoursText);
+const labelBeforeRange = /(ランチ|モーニング|カフェ|ディナー|朝ごはん)\s*:?\s*\d{1,2}:\d{2}/.test(normalized);
+if (labelBeforeRange) {
+return applyPartialLabelLimits(fromHp, hoursText, categories);
+}
+}
+return fromHp;
+}
+
+function timePhaseOf(shop, nowMinutes, month, weekday, yesterdayMayBeOpen) {
+const parsed = resolveHours(shop.hoursText, shop.confirmedNote, shop.categories, month, weekday);
+const { ranges } = parsed;
+if (yesterdayMayBeOpen) {
+for (const range of ranges) {
+if (range.end > 1440 && nowMinutes < range.end - 1440) {
+return { kind: "open", closesAt: range.end - 1440 };
+}
+}
+}
+if (ranges.length === 0) {
+if (parsed.openEndedStart !== null &&
+parsed.canJudgeBefore &&
+nowMinutes < parsed.openEndedStart) {
+return { kind: "before", opensAt: parsed.openEndedStart };
+}
+return { kind: "unknown" };
+}
+const first = ranges[0];
+const last = ranges[ranges.length - 1];
+if (!first || !last)
+return { kind: "unknown" };
+if (nowMinutes < first.start) {
+return parsed.canJudgeBefore
+? { kind: "before", opensAt: first.start }
+: { kind: "unknown" };
+}
+for (let i = 0; i < ranges.length; i++) {
+const range = ranges[i];
+if (!range)
+continue;
+if (nowMinutes >= range.start && nowMinutes < Math.min(range.end, 1440)) {
+return { kind: "open", closesAt: range.end };
+}
+const next = ranges[i + 1];
+if (next && nowMinutes >= range.end && nowMinutes < next.start) {
+return { kind: "break", opensAt: next.start };
+}
+}
+if (nowMinutes >= last.end) {
+return parsed.canJudgeFinished
+? { kind: "finished", closedAt: last.end }
+: { kind: "unknown" };
+}
+return { kind: "unknown" };
+}
+
+function formatMinutes(minutes) {
+const m = ((minutes % 1440) + 1440) % 1440;
+return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
+}
+
+const FOOD_CATS = new Set(["morning","lanch","takeout","cafe","dinner","bar"]);
+const SHOP_CATS = new Set(["shop","supermarket","souvenirshop","kusayashop","pharmacy","etcshop","fishing","rentalcycle"]);
+const KIND_LABEL = {food:"飲食店", shop:"商店", both:"飲食店・商店"};
+function shopKindOf(cats){
+const food = cats.some(c=>FOOD_CATS.has(c));
+const shop = cats.some(c=>SHOP_CATS.has(c));
+if(food && shop) return "both";
+return food ? "food" : "shop";
+}
+function matchesKindFilter(kind, filter){
+if(filter==="all") return true;
+return kind===filter || kind==="both";
+}
+const FORK_SVG = s=>'<svg aria-hidden="true" width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v6a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V2"/><path d="M8 2v20"/><path d="M20 15V2a5 5 0 0 0-4 5v6a2 2 0 0 0 2 2h2Zm0 0v7"/></svg>';
+const BAG_SVG = s=>'<svg aria-hidden="true" width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>';
+function kindIconHtml(kind, size, colored){
+size = size || 13;
+if(kind==="food") return FORK_SVG(size);
+if(kind==="shop") return BAG_SVG(size);
+const each = Math.round(size*0.95);
+return '<span class="kind-icons" aria-hidden="true">'
++ '<span style="display:inline-flex'+(colored?';color:var(--kind-food)':'')+'">'+FORK_SVG(each)+'</span>'
++ '<span style="display:inline-flex'+(colored?';color:var(--kind-shop)':'')+'">'+BAG_SVG(each)+'</span></span>';
+}
+function markerHtml(kind, color, size, centerOnPoint){
+size = size || 18;
+const width = kind==="both" ? Math.round(size*1.75) : size;
+const radius = kind==="shop" ? Math.max(4, Math.round(size*0.28)) : 999;
+return '<span class="marker" aria-hidden="true" style="background:'+color+';width:'+width+'px;height:'+size+'px;border-radius:'+radius+'px'
++ (centerOnPoint ? ';margin-bottom:'+(-size/2)+'px' : '') + '">'
++ kindIconHtml(kind, Math.round(size*0.62)) + '</span>';
+}
+function kindBadgeHtml(kind){
+return '<span class="kind-badge '+kind+'">'+kindIconHtml(kind,12,kind==="both")+KIND_LABEL[kind]+'</span>';
+}
+
+const SLOT_LABEL = {morning:"朝", noon:"昼", evening:"夕方"};
+const SOURCE_LABEL = {x:"X", instagram:"Instagram", none:"—"};
+const WEEKDAYS = ["日","月","火","水","木","金","土"];
+const STATUS_META = {
+confirmedOpen:{label:"本日営業（確認済み）", color:"var(--st-confirmed)", order:0},
+open:{label:"営業予定", color:"var(--st-open)", order:1},
+beforeOpen:{label:"開店前", color:"var(--st-before)", order:2},
+break:{label:"中休み", color:"var(--st-break)", order:2},
+unknown:{label:"不定期・要確認", color:"var(--st-unknown)", order:3},
+finished:{label:"営業終了", color:"var(--st-finished)", order:4},
+closed:{label:"定休日", color:"var(--st-closed)", order:5},
+confirmedClosed:{label:"本日休業（確認済み）", color:"var(--st-closed)", order:5},
+suspended:{label:"休業中", color:"var(--st-closed)", order:6}
+};
+const STATUS_FILTERS = [
+{key:"all", label:"すべて"},
+{key:"open", label:"営業中・予定"},
+{key:"before", label:"開店前・中休み", todayOnly:true},
+{key:"finished", label:"営業終了", todayOnly:true},
+{key:"confirmed", label:"確認済みのみ"},
+{key:"unknown", label:"要確認"},
+{key:"closed", label:"休み"}
+];
+function matchesStatusFilter(status, baseStatus, filter, needsCheck){
+if(filter==="all") return true;
+if(filter==="open") return status==="confirmedOpen" || status==="open";
+if(filter==="before") return status==="beforeOpen" || status==="break";
+if(filter==="finished") return status==="finished";
+if(filter==="confirmed") return baseStatus==="confirmedOpen" || baseStatus==="confirmedClosed";
+if(filter==="unknown") return baseStatus==="unknown" || needsCheck;
+return status==="closed" || status==="confirmedClosed" || status==="suspended";
+}
+const CATEGORY_LABEL = {morning:"モーニング",lanch:"ランチ",takeout:"弁当・テイクアウト",cafe:"カフェ・軽食",dinner:"ディナー・居酒屋",bar:"バー・スナック",shop:"商店",supermarket:"スーパー",souvenirshop:"お土産",kusayashop:"くさや",pharmacy:"薬局",etcshop:"その他店舗",fishing:"釣り",rentalcycle:"レンタサイクル"};
+const CATEGORY_GROUPS = [
+{key:"all", label:"すべて", slugs:[]},
+{key:"lunch", label:"ランチ・モーニング", slugs:["lanch","morning"]},
+{key:"cafe", label:"カフェ・軽食", slugs:["cafe"]},
+{key:"dinner", label:"居酒屋・バー", slugs:["dinner","bar"]},
+{key:"takeout", label:"弁当・テイクアウト", slugs:["takeout"]},
+{key:"shop", label:"商店・スーパー", slugs:["shop","supermarket","pharmacy","etcshop","fishing","rentalcycle"]},
+{key:"souvenir", label:"お土産・くさや", slugs:["souvenirshop","kusayashop"]}
+];
+
+function weekdayOf(date){
+const p = date.split("-").map(Number);
+return new Date(Date.UTC(p[0], p[1]-1, p[2])).getUTCDay();
+}
+function shiftDate(date, days){
+const p = date.split("-").map(Number);
+return new Date(Date.UTC(p[0], p[1]-1, p[2]+days)).toISOString().slice(0,10);
+}
+function formatDateJa(date){
+const p = date.split("-");
+return Number(p[1])+"月"+Number(p[2])+"日（"+WEEKDAYS[weekdayOf(date)]+"）";
+}
+function formatDateTimeJa(iso){
+return new Intl.DateTimeFormat("ja-JP",{timeZone:"Asia/Tokyo",month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"}).format(new Date(iso));
+}
+function jstNowOf(nowMs){
+const parts = new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date(nowMs));
+const get = t => (parts.find(p=>p.type===t) || {}).value || "00";
+const date = get("year")+"-"+get("month")+"-"+get("day");
+return {date:date, minutes:(Number(get("hour"))%24)*60+Number(get("minute")), month:Number(get("month")), weekday:weekdayOf(date)};
+}
+
+function regularClosedOn(shop, date){
+if(!shop.wd) return null;
+const weekday = weekdayOf(date);
+if(shop.wd.indexOf(weekday) >= 0) return true;
+const nthWeek = Math.ceil(Number(date.split("-")[2] || 1) / 7);
+if(shop.nth && shop.nth.some(n=>n.weekday===weekday && n.weeks.indexOf(nthWeek)>=0)) return true;
+return false;
+}
+
+function baseStatusOf(shop, date){
+if(date===BOARD.date && shop.conf) return shop.conf.status==="open" ? "confirmedOpen" : "confirmedClosed";
+if(shop.susp) return "suspended";
+const closed = regularClosedOn(shop, date);
+if(closed===null) return "unknown";
+return closed ? "closed" : "open";
+}
+function displayStatusOf(shop, date, isToday, now){
+const baseStatus = baseStatusOf(shop, date);
+
+const needsCheck = isToday && baseStatus==="open";
+if(!isToday || baseStatus==="closed" || baseStatus==="confirmedClosed" || baseStatus==="suspended"){
+return {status:baseStatus, baseStatus:baseStatus, phase:{kind:"unknown"}, needsCheck:needsCheck};
+}
+const yesterdayMayBeOpen = !shop.susp && regularClosedOn(shop, shiftDate(date,-1)) !== true;
+const phase = timePhaseOf(
+{hoursText: shop.hours || null,
+confirmedNote: (date===BOARD.date && shop.conf && shop.conf.status==="open") ? (shop.conf.note || null) : null,
+categories: shop.cats},
+now.minutes, now.month, now.weekday, yesterdayMayBeOpen);
+if(phase.kind==="before") return {status:"beforeOpen", baseStatus:baseStatus, phase:phase, needsCheck:needsCheck};
+if(phase.kind==="break") return {status:"break", baseStatus:baseStatus, phase:phase, needsCheck:needsCheck};
+if(phase.kind==="finished") return {status:"finished", baseStatus:baseStatus, phase:phase, needsCheck:needsCheck};
+return {status:baseStatus, baseStatus:baseStatus, phase:phase, needsCheck:needsCheck};
+}
+function statusLabelOf(entry){
+const suffix = entry.needsCheck ? "（要確認）" : "";
+if(entry.status==="beforeOpen" && entry.phase.kind==="before") return "開店前（"+formatMinutes(entry.phase.opensAt)+"〜）"+suffix;
+if(entry.status==="break" && entry.phase.kind==="break") return "中休み（"+formatMinutes(entry.phase.opensAt)+"〜再開）"+suffix;
+if(entry.status==="finished" && entry.phase.kind==="finished") return "営業終了（"+formatMinutes(entry.phase.closedAt)+"まで）"+suffix;
+return STATUS_META[entry.status].label + suffix;
+}
+function pinTagsOf(entry){
+const tags = [];
+if(entry.status==="finished") tags.push("終了");
+else if(entry.status==="beforeOpen") tags.push("開店前");
+else if(entry.status==="break") tags.push("中休み");
+if(entry.needsCheck) tags.push("要確認");
+return tags;
+}
+function isMutedStatus(status){
+return status==="finished" || status==="closed" || status==="confirmedClosed" || status==="suspended";
+}
+function esc(s){
+return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+const state = {
+viewDate: jstNowOf(Date.now()).date,
+category: "all",
+kindFilter: "all",
+statusFilter: "all",
+search: "",
+selectedId: null,
+mapUnavailable: false
+};
+let nowJst = jstNowOf(Date.now());
+function isTodayView(){ return state.viewDate === nowJst.date; }
+function entriesAll(){
+const today = isTodayView();
+return BOARD.shops.map(shop=>{
+const st = displayStatusOf(shop, state.viewDate, today, nowJst);
+return {shop:shop, status:st.status, baseStatus:st.baseStatus, phase:st.phase, needsCheck:st.needsCheck, kind:shopKindOf(shop.cats)};
+});
+}
+function filteredEntries(all){
+const group = CATEGORY_GROUPS.find(g=>g.key===state.category);
+const q = state.search.trim();
+return all.filter(e=>{
+if(!matchesKindFilter(e.kind, state.kindFilter)) return false;
+if(group && group.slugs.length>0 && !e.shop.cats.some(c=>group.slugs.indexOf(c)>=0)) return false;
+if(!matchesStatusFilter(e.status, e.baseStatus, state.statusFilter, e.needsCheck)) return false;
+if(q && e.shop.name.indexOf(q)<0 && (e.shop.addr||"").indexOf(q)<0) return false;
+return true;
+}).sort((a,b)=> STATUS_META[a.status].order - STATUS_META[b.status].order || a.shop.name.localeCompare(b.shop.name,"ja"));
+}
+
+const $ = id => document.getElementById(id);
+
+function renderHeader(all){
+const today = isTodayView();
+const counts = {confirmedOpen:0, open:0, before:0, finished:0, unknown:0, closed:0};
+all.forEach(e=>{
+if(e.status==="confirmedOpen") counts.confirmedOpen++;
+else if(e.status==="open") counts.open++;
+else if(e.status==="beforeOpen"||e.status==="break") counts.before++;
+else if(e.status==="finished") counts.finished++;
+else if(e.status==="unknown") counts.unknown++;
+else counts.closed++;
+});
+$("dateTitle").innerHTML = esc(formatDateJa(state.viewDate)) + (today ? '<span class="today-badge">今日</span>' : '');
+if(today){
+$("dateCounts").textContent = "営業中・予定 "+(counts.confirmedOpen+counts.open)+"件（"
++ (counts.confirmedOpen>0 ? "確認済み "+counts.confirmedOpen+"・" : "")
++ "要確認 "+counts.open+"）・開店前/中休み "+counts.before+"件・営業終了 "+counts.finished+"件・不定期 "+counts.unknown+"件・休み "+counts.closed+"件";
+}else{
+$("dateCounts").textContent = "営業 "+(counts.confirmedOpen+counts.open)+"件"
++ (counts.confirmedOpen>0 ? "（確認済み "+counts.confirmedOpen+"件）" : "")
++ "・不定期・要確認 "+counts.unknown+"件・休み "+counts.closed+"件";
+}
+const chips = [{label:"今日",offset:0},{label:"明日",offset:1},{label:"明後日",offset:2}].map(c=>{
+const target = shiftDate(nowJst.date, c.offset);
+return '<button type="button" class="day-chip" data-day-offset="'+c.offset+'" aria-pressed="'+(state.viewDate===target)+'">'+c.label+'</button>';
+}).join("");
+$("dayChips").innerHTML = chips
++ '<input type="date" id="dateInput" aria-label="日付を選ぶ" value="'+esc(state.viewDate)+'" />';
+$("dateInput").addEventListener("change", ev=>{
+if(ev.target.value){ state.viewDate = ev.target.value; onDateChanged(); }
+});
+$("dayChips").querySelectorAll("[data-day-offset]").forEach(btn=>{
+btn.addEventListener("click", ()=>{
+state.viewDate = shiftDate(nowJst.date, Number(btn.getAttribute("data-day-offset")));
+onDateChanged();
+});
+});
+}
+function onDateChanged(){
+if(!isTodayView() && (state.statusFilter==="before" || state.statusFilter==="finished")) state.statusFilter = "all";
+renderAll();
+}
+
+function renderCheckBar(){
+const lc = BOARD.lastCheck;
+const today = nowJst.date;
+const stale = !lc || lc.date < today;
+let html = "";
+if(lc){
+html += '<p class="check-main">'
++ (lc.ok
+? esc(SOURCE_LABEL[lc.source]||lc.source)+"確認済み"+(lc.confirmedCount>0 ? "（確認できた店舗 "+lc.confirmedCount+"件）" : "")
+: "当日情報を確認できませんでした")
++ '<span class="slot-badge">'+esc(SLOT_LABEL[lc.slot]||lc.slot)+'の確認</span>'
++ '<span class="check-time">最終確認 '+esc(formatDateTimeJa(lc.checkedAt))+'</span></p>';
+if(!lc.ok) html += '<p class="check-summary" style="font-weight:700;color:var(--st-unknown)">表示はHPの定休日判定のみです（確認済みではありません）</p>';
+}else{
+html += '<p class="check-main">当日確認はまだ行われていません（表示は定休日判定のみ）</p>';
+}
+let sub = "朝8:00・昼12:30・夕17:00にX @niijima_info を確認して更新します";
+if(lc && lc.date===today && BOARD.checksToday && BOARD.checksToday.length>0){
+const marks = ["morning","noon","evening"].map(s=>{
+const mark = BOARD.checksToday.some(c=>c.slot===s && c.ok) ? "✓" : (BOARD.checksToday.some(c=>c.slot===s) ? "✕" : "–");
+return SLOT_LABEL[s]+mark;
+}).join(" ");
+sub += "　今日: "+marks;
+}
+html += '<p class="check-sub">'+esc(sub)+'</p>';
+if(lc && lc.summary) html += '<p class="check-summary">'+esc(lc.summary)+'</p>';
+if(stale){
+html += '<p class="stale">今日の確認はまだ反映されていません'
++ '<span class="stale-sub">最終確認は'+(lc ? esc(formatDateJa(lc.date))+" "+esc(formatDateTimeJa(lc.checkedAt)) : "—")
++ 'です。今日の営業予定はすべて「要確認」（定休日判定のみ）として表示しています。次回の確認（朝8:00・昼12:30・夕17:00）で更新されます。</span></p>';
+}
+$("checkBar").innerHTML = html;
+$("footerUpdated").textContent = "店舗情報: 新島村観光案内所HP"
++ (BOARD.shopsUpdatedAt ? "（"+formatDateTimeJa(BOARD.shopsUpdatedAt)+"取得）" : "")
++ (lc ? "／当日情報の最終確認: "+formatDateTimeJa(lc.checkedAt)+"（"+(SOURCE_LABEL[lc.source]||lc.source)+" @niijima_info）" : "");
+}
+
+function renderFilters(all){
+const kindCounts = {all:0, food:0, shop:0};
+all.forEach(e=>{
+kindCounts.all++;
+if(matchesKindFilter(e.kind,"food")) kindCounts.food++;
+if(matchesKindFilter(e.kind,"shop")) kindCounts.shop++;
+});
+$("kindFilters").innerHTML = '<span class="filter-label">種別</span>'
++ [{key:"all",label:"すべて"},{key:"food",label:"飲食店のみ"},{key:"shop",label:"商店のみ"}].map(f=>
+'<button type="button" class="filter-chip kind-'+f.key+'" data-kind="'+f.key+'" aria-pressed="'+(state.kindFilter===f.key)+'">'
++ (f.key!=="all" ? kindIconHtml(f.key,14) : "") + f.label+" "+kindCounts[f.key]+"</button>"
+).join("");
+$("kindFilters").querySelectorAll("[data-kind]").forEach(btn=>{
+btn.addEventListener("click", ()=>{ state.kindFilter = btn.getAttribute("data-kind"); renderAll(); });
+});
+
+const today = isTodayView();
+const sfCounts = {};
+STATUS_FILTERS.forEach(f=>{ sfCounts[f.key]=0; });
+all.forEach(e=>{
+STATUS_FILTERS.forEach(f=>{ if(matchesStatusFilter(e.status,e.baseStatus,f.key,e.needsCheck)) sfCounts[f.key]++; });
+});
+$("statusFilters").innerHTML = '<span class="filter-label">営業状況</span>'
++ STATUS_FILTERS.filter(f=>today || !f.todayOnly).map(f=>
+'<button type="button" class="filter-chip status" data-status="'+f.key+'" aria-pressed="'+(state.statusFilter===f.key)+'">'
++ f.label+" "+sfCounts[f.key]+"</button>"
+).join("");
+$("statusFilters").querySelectorAll("[data-status]").forEach(btn=>{
+btn.addEventListener("click", ()=>{ state.statusFilter = btn.getAttribute("data-status"); renderAll(); });
+});
+
+$("categoryFilters").innerHTML = CATEGORY_GROUPS.map(g=>
+'<button type="button" class="filter-chip" data-category="'+g.key+'" aria-pressed="'+(state.category===g.key)+'">'+g.label+"</button>"
+).join("");
+$("categoryFilters").querySelectorAll("[data-category]").forEach(btn=>{
+btn.addEventListener("click", ()=>{ state.category = btn.getAttribute("data-category"); renderAll(); });
+});
+}
+
+function renderList(filtered){
+let title = filtered.length+"件";
+if(state.kindFilter!=="all") title += "（"+(state.kindFilter==="food"?"飲食店のみ":"商店のみ")+"）";
+if(state.statusFilter!=="all"){
+const f = STATUS_FILTERS.find(x=>x.key===state.statusFilter);
+if(f) title += "（"+f.label+"）";
+}
+$("listTitle").textContent = title;
+if(filtered.length===0){
+$("listBody").innerHTML = '<p class="empty">条件に合う店がありません</p>';
+return;
+}
+$("listBody").innerHTML = '<ul class="shop-list">' + filtered.map(e=>{
+const shop = e.shop;
+const color = STATUS_META[e.status].color;
+let statusLine = statusLabelOf(e);
+if(e.baseStatus==="unknown" && e.status!=="unknown") statusLine += "（不定期・要確認）";
+if(state.viewDate===BOARD.date && shop.conf && BOARD.lastCheck)
+statusLine += "（"+(SOURCE_LABEL[BOARD.lastCheck.source]||"")+"・"+(SLOT_LABEL[BOARD.lastCheck.slot]||"")+"の確認）";
+const meta = [shop.hours ? "営業時間 "+shop.hours : "", shop.closed ? "定休: "+shop.closed : ""].filter(Boolean).join("　");
+const sub = shop.cats.map(c=>CATEGORY_LABEL[c]).filter(Boolean).join("・") + (shop.addr ? "　"+shop.addr : "");
+return '<li><button type="button" class="shop-item'+(isMutedStatus(e.status)?" muted":"")+'" data-shop-id="'+shop.id+'" aria-pressed="'+(state.selectedId===shop.id)+'">'
++ '<span class="shop-head">'+markerHtml(e.kind,color,19)
++ '<span class="shop-name">'+esc(shop.name)+'</span>'+kindBadgeHtml(e.kind)
++ (e.needsCheck ? '<span class="needs-badge">要確認</span>' : '')
++ '</span>'
++ '<span class="shop-status" style="color:'+color+'">'+esc(statusLine)+'</span>'
++ (meta ? '<span class="shop-meta">'+esc(meta)+'</span>' : '')
++ '<span class="shop-sub">'+esc(sub)+'</span>'
++ '</button></li>';
+}).join("") + "</ul>";
+$("listBody").querySelectorAll("[data-shop-id]").forEach(btn=>{
+btn.addEventListener("click", ()=>{
+const id = Number(btn.getAttribute("data-shop-id"));
+selectShop(state.selectedId===id ? null : id, true);
+});
+});
+}
+
+function renderDetail(all){
+const el = $("detail");
+const sel = all.find(e=>e.shop.id===state.selectedId) || null;
+if(!sel){ el.hidden = true; el.innerHTML = ""; return; }
+const shop = sel.shop;
+const today = isTodayView();
+const color = STATUS_META[sel.status].color;
+el.hidden = false;
+el.style.borderColor = color;
+el.setAttribute("aria-label", shop.name+"の詳細");
+let html = '<div class="detail-head"><div class="detail-title">'
++ "<h2>"+esc(shop.name)+"</h2>" + kindBadgeHtml(sel.kind)
++ (sel.needsCheck ? '<span class="needs-badge">要確認</span>' : '')
++ '</div><button type="button" class="close-btn" id="detailClose" aria-label="詳細を閉じる">✕</button></div>';
+html += '<p class="detail-status"><span class="status-pill" style="background:'+color+'">'
++ esc(formatDateJa(state.viewDate))+" "+esc(statusLabelOf(sel))+"</span>";
+if(today && sel.phase.kind==="open") html += ' <span style="font-size:.9rem;font-weight:700">いま営業時間内（'+formatMinutes(sel.phase.closesAt)+'まで）</span>';
+if(today && sel.baseStatus==="confirmedOpen" && sel.status!=="confirmedOpen") html += ' <span style="font-size:.9rem;font-weight:700">本日営業（確認済み）</span>';
+html += "</p>";
+if(sel.needsCheck){
+html += '<p class="detail-note">当日案内板で確認できていない営業予定です（要確認）。表示はHPの定休日判定のみで、臨時休業などの可能性があります。</p>';
+}
+if(today && sel.baseStatus==="unknown" && (sel.status==="finished"||sel.status==="beforeOpen"||sel.status==="break")){
+html += '<p class="detail-note">不定期営業のため、今日'+(sel.status==="finished"?"開いていたか":"開くか")+'は要確認です（時刻は営業時間表記から判定）。</p>';
+}
+if(state.viewDate===BOARD.date && shop.conf && BOARD.lastCheck){
+html += '<p class="detail-note">'+esc(SOURCE_LABEL[BOARD.lastCheck.source]||"")+"・"+esc(SLOT_LABEL[BOARD.lastCheck.slot]||"")+"の確認（"
++ esc(formatDateTimeJa(BOARD.lastCheck.checkedAt))+"）"
++ (shop.conf.note ? "　"+esc(shop.conf.note) : "")+"</p>";
+}
+if(shop.manual) html += '<p class="detail-note">観光案内所HP未掲載のため、店舗公式Instagramの情報で登録しています。</p>';
+const photos=(PHOTOS[shop.id]||"").split(",").filter(Boolean).map(e=>{const a=e.split("|"),d=(a[2]||"600x375").split("x");return{file:"https://niijima-info.jp/cms24/wp-content/uploads/"+a[0],alt:a[1]||shop.name,w:+d[0],h:+d[1]};});
+if(photos.length>0){
+html += '<div class="photo-grid">' + photos.map((p,i)=>{
+const thumb = p.w>=p.h ? p.file.replace(/-\d+x\d+(\.[a-zA-Z]+)$/,"$1").replace(/(\.[a-zA-Z]+)$/,"-242x152$1") : p.file;
+return '<figure><a href="'+esc(p.file)+'" target="_blank" rel="noopener" aria-label="'+esc((p.alt || shop.name+"の写真")+"を拡大表示")+'">'
++ '<img src="'+esc(thumb)+'" alt="'+esc(p.alt || (shop.name+"の写真"+(i+1)))+'" loading="lazy" referrerpolicy="no-referrer" width="'+p.w+'" height="'+p.h+'" />'
++ "</a></figure>";
+}).join("") + "</div>"
++ '<p class="photo-credit">写真: <a href="'+esc(shop.src)+'" target="_blank" rel="noopener">新島村観光案内所HPの店舗ページ</a>（タップで拡大）</p>';
+}
+html += "<dl>"
++ "<dt>営業時間</dt><dd>"+esc(shop.hours || "掲載なし")+"</dd>"
++ "<dt>定休日</dt><dd>"+esc(shop.closed || "掲載なし")+"</dd>"
++ "<dt>住所</dt><dd>"+esc(shop.addr || "掲載なし")+"</dd>";
+if(shop.tel){
+const telHref = shop.tel.replace(/[^0-9+]/g,"");
+html += "<dt>電話</dt><dd>"+(telHref.length>=9 ? '<a href="tel:'+telHref+'">'+esc(shop.tel)+"</a>" : esc(shop.tel))+"</dd>";
+}
+html += "<dt>カテゴリ</dt><dd>"+esc(shop.cats.map(c=>CATEGORY_LABEL[c]).filter(Boolean).join("・") || "—")+"</dd></dl>";
+const mapsUrl = "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(shop.name+" "+(shop.addr||"新島村"));
+html += '<div class="detail-links">'
++ '<a class="primary" href="'+mapsUrl+'" target="_blank" rel="noopener">地図アプリで開く</a>'
++ '<a href="'+esc(shop.src)+'" target="_blank" rel="noopener">'+(shop.manual ? "店舗Instagram（公式）" : "観光案内所HPの店舗ページ")+"</a>";
+if(shop.url && shop.url!==shop.src){
+html += '<a href="'+esc(shop.url)+'" target="_blank" rel="noopener">'+(shop.url.indexOf("instagram.com")>=0 ? "店舗Instagram" : "店舗サイト")+"</a>";
+}
+html += "</div>";
+el.innerHTML = html;
+$("detailClose").addEventListener("click", ()=>selectShop(null,false));
+}
+
+function legendHtml(){
+const today = isTodayView();
+const items = [
+{label:"確認済み", color:STATUS_META.confirmedOpen.color},
+{label: today ? "営業予定（要確認）" : "営業予定", color:STATUS_META.open.color}
+];
+if(today){
+items.push({label:"開店前・中休み", color:STATUS_META.beforeOpen.color});
+items.push({label:"営業終了", color:STATUS_META.finished.color});
+}
+items.push({label:"不定期・要確認", color:STATUS_META.unknown.color});
+items.push({label:"休み", color:STATUS_META.closed.color});
+return '<div class="legend" aria-label="地図の凡例">'
++ '<div class="legend-row">'
++ '<span class="legend-item">'+markerHtml("food","var(--st-open)",17)+'飲食店</span>'
++ '<span class="legend-item">'+markerHtml("shop","var(--st-open)",17)+'商店</span>'
++ '<span class="legend-item">'+markerHtml("both","var(--st-open)",17)+'両方</span>'
++ "</div>"
++ '<div class="legend-row"><span class="legend-dim">色＝営業状況</span>'
++ items.map(i=>'<span class="legend-item"><span class="dot" style="background:'+i.color+'"></span>'+i.label+"</span>").join("")
++ "</div>"
++ (today ? '<div class="legend-note">「要確認」タグ・破線枠＝当日案内板で未確認の営業予定（定休日判定のみ）</div>' : "")
++ "</div>";
+}
+function renderMapNote(){
+$("mapNote").textContent = "ピンの形は種別（丸＝飲食店、四角＝商店、横長＝両方）、色は営業状況を表します。"
++ (isTodayView() ? "当日表示では、営業時間を過ぎた店に「終了」、開店前の店に「開店前」タグが付きます。当日案内板で確認できていない営業予定の店には「要確認」タグと破線枠が付きます（定休日判定のみ）。" : "")
++ "位置が近い店はピンと店名をずらして表示し、同じ場所の店は両方表示します。混み合う場所では入りきらない店名を間引くため、地図を拡大すると表示される店名が増えます。"
++ "店名ピンをタップすると詳細が表示されます。";
+}
+
+let scrollToDetail = false;
+function selectShop(id, scroll){
+if(id!==null && scroll){
+if(id===state.selectedId){
+$("detail").scrollIntoView({behavior:"smooth", block:"start"});
+}else{
+scrollToDetail = true;
+}
+}
+state.selectedId = id;
+renderAll();
+if(id!==null) panToShopIfNeeded(id);
+}
+
+const MAP_PRESETS = [
+{key:"honmura", label:"本村拡大", view:{lat:34.3755, lng:139.2555, zoom:15.6}},
+{key:"wakago", label:"若郷拡大", view:{lat:34.4206, lng:139.2823, zoom:15.6}, fitIds:[44,15], maxZoom:15.6},
+{key:"island", label:"島全体", view:{lat:34.392, lng:139.2636, zoom:13}, fitAll:true}
+];
+const MIN_ZOOM = 11, MAX_ZOOM = 18;
+const MAP_BOUNDS = {minLat:34.3, maxLat:34.48, minLng:139.16, maxLng:139.37};
+const clampNum = (v,lo,hi)=>Math.min(hi,Math.max(lo,v));
+function clampView(v){
+return {lat:clampNum(v.lat,MAP_BOUNDS.minLat,MAP_BOUNDS.maxLat),
+lng:clampNum(v.lng,MAP_BOUNDS.minLng,MAP_BOUNDS.maxLng),
+zoom:clampNum(v.zoom,MIN_ZOOM,MAX_ZOOM)};
+}
+function project(lat,lng,zoom){
+const world = 256 * Math.pow(2,zoom);
+const s = Math.sin(lat*Math.PI/180);
+return {x:((lng+180)/360)*world, y:(0.5 - Math.log((1+s)/(1-s))/(4*Math.PI))*world};
+}
+function unproject(x,y,zoom){
+const world = 256 * Math.pow(2,zoom);
+const lng = (x/world)*360 - 180;
+const n = Math.PI - (2*Math.PI*y)/world;
+const lat = (180/Math.PI) * Math.atan(0.5*(Math.exp(n)-Math.exp(-n)));
+return {lat:lat, lng:lng};
+}
+const mapState = {
+view: {lat:MAP_PRESETS[0].view.lat, lng:MAP_PRESETS[0].view.lng, zoom:MAP_PRESETS[0].view.zoom},
+tiles: new Map(),
+pinEls: new Map(),
+pinParts: new Map(),
+labelSizes: new Map(),
+dupInfo: new Map(),
+pointers: new Map(),
+pinch: null,
+moved: 0,
+downPinId: null,
+lastDragEnd: 0,
+animId: null,
+tileLoaded: 0,
+tileErrors: 0,
+reportedUnavailable: false,
+entries: [],
+activePreset: "honmura"
+};
+function mapEl(){ return $("map");}
+function mapSize(){ const el = mapEl(); return {w:el.clientWidth, h:el.clientHeight};}
+/* 若郷拡大・島全体は、対象店がボタン・凡例に隠れず画面内に収まる表示を画面サイズから計算する */
+function presetView(preset){
+if(!preset.fitAll && !preset.fitIds) return preset.view;
+const size = mapSize();
+if(size.w===0 || size.h===0) return preset.view;
+const shops = BOARD.shops.filter(s=>s.lat!=null && s.lng!=null
+&& (!preset.fitIds || preset.fitIds.includes(s.id)));
+if(shops.length===0) return preset.view;
+const pts = shops.map(s=>project(s.lat, s.lng, 0));
+const minX = Math.min(...pts.map(p=>p.x)), maxX = Math.max(...pts.map(p=>p.x));
+const minY = Math.min(...pts.map(p=>p.y)), maxY = Math.max(...pts.map(p=>p.y));
+const legend = document.querySelector(".legend-wrap");
+const pad = {top:56, right:68, left:68,
+bottom:Math.max(36, (legend? legend.offsetHeight: 0) + 16)};
+const availW = Math.max(80, size.w - pad.left - pad.right);
+const availH = Math.max(80, size.h - pad.top - pad.bottom);
+let zoom = Math.log2(Math.min(availW/Math.max(maxX-minX,1e-9), availH/Math.max(maxY-minY,1e-9)));
+if(preset.maxZoom) zoom = Math.min(zoom, preset.maxZoom);
+zoom = clampNum(zoom, MIN_ZOOM, MAX_ZOOM);
+const scale = Math.pow(2, zoom);
+const cx = (minX+maxX)/2*scale - ((pad.left + (size.w-pad.right))/2 - size.w/2);
+const cy = (minY+maxY)/2*scale - ((pad.top + (size.h-pad.bottom))/2 - size.h/2);
+const center = unproject(cx, cy, zoom);
+return clampView({lat:center.lat, lng:center.lng, zoom:zoom});
+}
+function refitActivePreset(){
+const preset = MAP_PRESETS.find(p=>p.key===mapState.activePreset);
+if(preset && (preset.fitAll || preset.fitIds) && mapState.animId===null){
+mapState.view = presetView(preset);
+}
+}
+
+function pinInnerHtml(entry, selected){
+const shop = entry.shop;
+const color = STATUS_META[entry.status].color;
+const radius = entry.kind==="shop"? 7: 999;
+return '<span class="pin-leader" aria-hidden="true" style="background:'+color+'"></span>'
++ '<span class="pin-anchor" aria-hidden="true" style="background:'+color+';left:0;top:0"></span>'
++ '<span class="pin-label" style="left:0;top:-28px;'
++ (selected? "background:"+color+";": "")
++ "border:"+(selected?2:1.5)+"px "+(entry.needsCheck &&!selected? "dashed": "solid")+" "+color+";"
++ "border-radius:"+radius+"px;color:"+(selected?"#ffffff":color)+'">'
++ kindIconHtml(entry.kind,13)
++ '<span class="pin-name">'+esc(shop.name.replace(/^/,""))+"</span>"
++ pinTagsOf(entry).map(tag=>
+'<span class="pin-tag" style="background:'+(tag==="要確認"? "#b45309": (selected? "rgba(255,255,255,0.35)": color))+'">'+tag+"</span>"
+).join("")
++ "</span>"
++ '<span class="pin-marker" style="left:0;top:0">'+markerHtml(entry.kind, color, selected?22:18)+"</span>";
+}
+function buildPinElement(entry){
+const shop = entry.shop;
+const selected = shop.id===state.selectedId;
+const btn = document.createElement("button");
+btn.type = "button";
+btn.className = "pin" + (selected? " selected": "");
+btn.setAttribute("data-pin-id", String(shop.id));
+const label = shop.name.replace(/^/,"")+"（"+KIND_LABEL[entry.kind]+"・"+statusLabelOf(entry)+"）";
+btn.title = label;
+btn.setAttribute("aria-label", label+"の詳細を表示");
+btn.setAttribute("aria-pressed", String(selected));
+btn.style.zIndex = selected? 20: 10;
+btn.style.opacity = (selected ||!isMutedStatus(entry.status))? "1": "0.72";
+btn.innerHTML = pinInnerHtml(entry, selected);
+return btn;
+}
+function renderPins(filtered){
+mapState.entries = filtered.slice().reverse().filter(e=>e.shop.lat!=null && e.shop.lng!=null);
+const layer = $("pinLayer");
+layer.innerHTML = "";
+mapState.pinEls.clear();
+mapState.pinParts.clear();
+mapState.labelSizes.clear();
+/* 同じ座標の店（同じ建物など）は、ピンを円形にずらして両方見えるようにする */
+mapState.dupInfo.clear();
+const dupGroups = new Map();
+mapState.entries.forEach(entry=>{
+const key = entry.shop.lat+","+entry.shop.lng;
+if(!dupGroups.has(key)) dupGroups.set(key, []);
+dupGroups.get(key).push(entry.shop.id);
+});
+dupGroups.forEach(ids=>{
+ids.forEach((id, i)=>mapState.dupInfo.set(id, {index:i, count:ids.length}));
+});
+mapState.entries.forEach(entry=>{
+const el = buildPinElement(entry);
+mapState.pinEls.set(entry.shop.id, el);
+layer.appendChild(el);
+mapState.pinParts.set(entry.shop.id, {
+label: el.querySelector(".pin-label"),
+leader: el.querySelector(".pin-leader"),
+anchor: el.querySelector(".pin-anchor"),
+marker: el.querySelector(".pin-marker")
+});
+});
+measureLabels();
+positionPins();
+}
+function measureLabels(){
+mapState.entries.forEach(entry=>{
+const parts = mapState.pinParts.get(entry.shop.id);
+let w = parts && parts.label ? parts.label.offsetWidth : 0;
+let h = parts && parts.label ? parts.label.offsetHeight : 0;
+if(w===0) w = Math.min(176, 44 + entry.shop.name.length*11);
+if(h===0) h = 24;
+mapState.labelSizes.set(entry.shop.id, {w:w, h:h});
+});
+}
+/* 店名ラベルの候補方向（角度, 優先コスト）。上を最優先に、横・下は後回し */
+const LABEL_ANGLES = [[-90,0],[-120,4],[-60,4],[-105,5],[-75,5],[-150,7],[-30,7],[-135,8],[-45,8],[180,10],[0,10],[165,11],[15,11],[-165,11],[-15,11],[150,13],[30,13],[135,14],[45,14],[120,16],[60,16],[105,17],[75,17],[90,18]];
+const LABEL_EXTRAS = [0,12,24,38,54,72];
+const LABEL_CANDIDATES = [];
+LABEL_EXTRAS.forEach(extra=>{
+LABEL_ANGLES.forEach(pair=>{
+LABEL_CANDIDATES.push({extra:extra, deg:pair[0], cost:extra*0.9+pair[1]});
+});
+});
+LABEL_CANDIDATES.sort((a,b)=>a.cost-b.cost);
+function rectOverlap(a, b){
+const ox = Math.min(a.x2,b.x2)-Math.max(a.x1,b.x1);
+const oy = Math.min(a.y2,b.y2)-Math.max(a.y1,b.y1);
+return (ox>0 && oy>0) ? ox*oy : 0;
+}
+function positionPins(){
+const size = mapSize();
+if(size.w===0) return;
+const center = project(mapState.view.lat, mapState.view.lng, mapState.view.zoom);
+const items = [];
+mapState.entries.forEach(entry=>{
+const el = mapState.pinEls.get(entry.shop.id);
+if(!el) return;
+const pos = project(entry.shop.lat, entry.shop.lng, mapState.view.zoom);
+const x = pos.x - center.x + size.w/2;
+const y = pos.y - center.y + size.h/2;
+if(x < -190 || x > size.w+190 || y < -90 || y > size.h+60){
+el.style.display = "none";
+return;
+}
+el.style.display = "";
+el.style.left = x+"px";
+el.style.top = y+"px";
+const selected = entry.shop.id===state.selectedId;
+const dup = mapState.dupInfo.get(entry.shop.id) || {index:0, count:1};
+let mx = x, my = y;
+if(dup.count>1){
+const angle = -Math.PI/2 + dup.index*2*Math.PI/dup.count;
+const fanR = dup.count>2 ? 14 : 12;
+mx = x + fanR*Math.cos(angle);
+my = y + fanR*Math.sin(angle);
+}
+const labelSize = mapState.labelSizes.get(entry.shop.id) || {w:90, h:24};
+items.push({entry:entry, el:el, x:x, y:y, mx:mx, my:my, ix:mx, iy:my,
+selected:selected, dupCount:dup.count,
+markerR: selected ? 12 : (entry.kind==="both" ? 15 : 10.5),
+labelW:labelSize.w, labelH:labelSize.h, showLabel:false, lx:mx, ly:my-28});
+});
+/* 近いピンのアイコン同士が重ならないよう、少しだけ押し広げる（実際の位置には点を残す） */
+for(let iter=0; iter<48; iter++){
+for(let i=0; i<items.length; i++){
+for(let j=i+1; j<items.length; j++){
+const a = items[i], b = items[j];
+let dx = b.mx-a.mx, dy = b.my-a.my;
+let dist = Math.hypot(dx, dy);
+const minDist = a.markerR + b.markerR + 1;
+if(dist < minDist){
+if(dist < 0.01){
+const angle = (a.entry.shop.id*2.4) % (Math.PI*2);
+dx = Math.cos(angle); dy = Math.sin(angle); dist = 1;
+}
+const push = (minDist-dist)/2;
+const ux = dx/dist, uy = dy/dist;
+a.mx -= ux*push; a.my -= uy*push;
+b.mx += ux*push; b.my += uy*push;
+}
+}
+}
+items.forEach(it=>{
+it.mx += (it.ix-it.mx)*0.05;
+it.my += (it.iy-it.my)*0.05;
+const dx = it.mx-it.x, dy = it.my-it.y;
+const dist = Math.hypot(dx, dy);
+if(dist > 24){
+it.mx = it.x + dx/dist*24;
+it.my = it.y + dy/dist*24;
+}
+});
+}
+/* 店名ラベル: 優先度の高い店から、重ならない候補位置に置く。入りきらない店名は間引く（拡大で表示） */
+const showNames = mapState.view.zoom >= 14.3;
+const controlRects = [];
+[".map-controls.presets", ".zoom-controls", ".legend-wrap", ".attribution"].forEach(sel=>{
+const c = document.querySelector(sel);
+if(c && c.offsetWidth>0){
+controlRects.push({x1:c.offsetLeft-3, y1:c.offsetTop-3,
+x2:c.offsetLeft+c.offsetWidth+3, y2:c.offsetTop+c.offsetHeight+3});
+}
+});
+const markerRects = items.map(it=>({x1:it.mx-it.markerR, y1:it.my-it.markerR,
+x2:it.mx+it.markerR, y2:it.my+it.markerR, id:it.entry.shop.id}));
+const placed = [];
+/* 同じ場所の店は両方の店名が必ず出るよう、選択中の店の次に優先する */
+const priorityOf = it=>{
+if(it.selected) return 0;
+const order = STATUS_META[it.entry.status].order;
+if(it.dupCount>1) return 0.5+order*0.01;
+if(order<=1) return 1+order*0.1;
+return 3+order;
+};
+const byPriority = items.slice().sort((a,b)=>
+priorityOf(a)-priorityOf(b)
+|| a.entry.shop.name.localeCompare(b.entry.shop.name, "ja"));
+byPriority.forEach(it=>{
+if((!showNames && !it.selected)
+|| it.x < -30 || it.x > size.w+30 || it.y < -30 || it.y > size.h+30){
+it.showLabel = false;
+return;
+}
+const hw = it.labelW/2, hh = it.labelH/2;
+let best = null;
+for(let ci=0; ci<LABEL_CANDIDATES.length; ci++){
+const cand = LABEL_CANDIDATES[ci];
+if(best && cand.cost > best.score) break;
+const rad = cand.deg*Math.PI/180;
+const ux = Math.cos(rad), uy = Math.sin(rad);
+const d = hw*Math.abs(ux) + hh*Math.abs(uy) + 15 + cand.extra;
+const lx = it.mx + d*ux, ly = it.my + d*uy;
+const rect = {x1:lx-hw-2, y1:ly-hh-2, x2:lx+hw+2, y2:ly+hh+2};
+let ov = 0;
+for(let pi=0; pi<placed.length; pi++) ov += rectOverlap(rect, placed[pi]);
+let ctrl = 0;
+for(let pi=0; pi<controlRects.length; pi++) ctrl += rectOverlap(rect, controlRects[pi]);
+let mov = 0;
+for(let pi=0; pi<markerRects.length; pi++){
+if(markerRects[pi].id!==it.entry.shop.id) mov += rectOverlap(rect, markerRects[pi]);
+}
+const oob = (Math.max(0,-rect.x1)+Math.max(0,rect.x2-size.w))*it.labelH
++ (Math.max(0,-rect.y1)+Math.max(0,rect.y2-size.h))*it.labelW;
+const score = cand.cost + ov*14 + ctrl*14 + mov*4 + oob*10;
+if(!best || score < best.score){
+best = {score:score, lx:lx, ly:ly, rect:rect, ov:ov, ctrl:ctrl};
+if(ov===0 && ctrl===0 && mov===0 && oob===0) break;
+}
+}
+it.lx = best.lx;
+it.ly = best.ly;
+it.showLabel = it.selected || (best.ov<=30 && best.ctrl<=20);
+if(it.showLabel) placed.push(best.rect);
+});
+items.forEach(it=>{
+const parts = mapState.pinParts.get(it.entry.shop.id);
+if(!parts) return;
+const dx = it.mx-it.x, dy = it.my-it.y;
+parts.marker.style.left = dx+"px";
+parts.marker.style.top = dy+"px";
+parts.anchor.style.display = Math.hypot(dx, dy)>5 ? "" : "none";
+it.el.style.zIndex = it.selected ? 25 : (it.showLabel ? 16 : 10);
+if(it.showLabel){
+parts.label.style.display = "";
+parts.label.style.left = (it.lx-it.x)+"px";
+parts.label.style.top = (it.ly-it.y)+"px";
+const ldx = it.lx-it.mx, ldy = it.ly-it.my;
+parts.leader.style.display = "";
+parts.leader.style.left = dx+"px";
+parts.leader.style.top = dy+"px";
+parts.leader.style.width = Math.hypot(ldx, ldy)+"px";
+parts.leader.style.transform = "rotate("+(Math.atan2(ldy, ldx)*180/Math.PI)+"deg)";
+}else{
+parts.label.style.display = "none";
+parts.leader.style.display = "none";
+}
+});
+}
+function renderTiles(){
+const size = mapSize();
+if(size.w===0) return;
+const view = mapState.view;
+const tileZoom = clampNum(Math.round(view.zoom),12,18);
+const tileScale = Math.pow(2, view.zoom - tileZoom);
+const tileSize = 256 * tileScale;
+const centerTilePx = project(view.lat, view.lng, tileZoom);
+const minTx = Math.floor((centerTilePx.x - size.w/2/tileScale)/256);
+const maxTx = Math.floor((centerTilePx.x + size.w/2/tileScale)/256);
+const minTy = Math.floor((centerTilePx.y - size.h/2/tileScale)/256);
+const maxTy = Math.floor((centerTilePx.y + size.h/2/tileScale)/256);
+const wanted = new Set();
+const layer = $("tileLayer");
+for(let tx=minTx; tx<=maxTx; tx++){
+for(let ty=minTy; ty<=maxTy; ty++){
+const key = tileZoom+"/"+tx+"/"+ty;
+wanted.add(key);
+let img = mapState.tiles.get(key);
+if(!img){
+img = document.createElement("img");
+img.className = "tile";
+img.alt = "";
+img.setAttribute("aria-hidden","true");
+img.draggable = false;
+img.src = "https://tile.openstreetmap.jp/"+tileZoom+"/"+tx+"/"+ty+".png";
+img.addEventListener("load", ()=>{ mapState.tileLoaded++;});
+img.addEventListener("error", ()=>{
+mapState.tileErrors++;
+if(!mapState.reportedUnavailable && mapState.tileLoaded===0 && mapState.tileErrors>=6){
+mapState.reportedUnavailable = true;
+showMapUnavailable();
+}
+});
+mapState.tiles.set(key, img);
+layer.appendChild(img);
+}
+img.style.left = ((tx*256 - centerTilePx.x)*tileScale + size.w/2)+"px";
+img.style.top = ((ty*256 - centerTilePx.y)*tileScale + size.h/2)+"px";
+img.style.width = (tileSize+1)+"px";
+img.style.height = (tileSize+1)+"px";
+}
+}
+mapState.tiles.forEach((img,key)=>{
+if(!wanted.has(key)){ img.remove(); mapState.tiles.delete(key);}
+});
+}
+function updateMap(){
+renderTiles();
+positionPins();
+const view = mapState.view;
+document.querySelectorAll("[data-preset]").forEach(btn=>{
+const preset = MAP_PRESETS.find(p=>p.key===btn.getAttribute("data-preset"));
+const pv = preset? presetView(preset): null;
+const active = pv && Math.abs(pv.lat-view.lat)<0.0005
+&& Math.abs(pv.lng-view.lng)<0.0005 && Math.abs(pv.zoom-view.zoom)<0.05;
+btn.setAttribute("aria-pressed", String(Boolean(active)));
+});
+$("zoomIn").disabled = view.zoom >= MAX_ZOOM;
+$("zoomOut").disabled = view.zoom <= MIN_ZOOM;
+}
+function cancelMapAnimation(){
+if(mapState.animId!==null) cancelAnimationFrame(mapState.animId);
+mapState.animId = null;
+}
+function animateMapTo(target){
+cancelMapAnimation();
+const from = {lat:mapState.view.lat, lng:mapState.view.lng, zoom:mapState.view.zoom};
+const to = clampView(target);
+const start = performance.now();
+const duration = 380;
+const step = nowMs=>{
+const t = clampNum((nowMs-start)/duration,0,1);
+const eased = 1 - Math.pow(1-t,3);
+mapState.view = {
+lat: from.lat + (to.lat-from.lat)*eased,
+lng: from.lng + (to.lng-from.lng)*eased,
+zoom: from.zoom + (to.zoom-from.zoom)*eased
+};
+updateMap();
+mapState.animId = t<1? requestAnimationFrame(step): null;
+};
+mapState.animId = requestAnimationFrame(step);
+}
+function zoomAt(pointX, pointY, nextZoom, base){
+const size = mapSize();
+const zoom = clampNum(nextZoom, MIN_ZOOM, MAX_ZOOM);
+const center = project(base.lat, base.lng, base.zoom);
+const anchor = unproject(center.x + (pointX-size.w/2), center.y + (pointY-size.h/2), base.zoom);
+const anchorPx = project(anchor.lat, anchor.lng, zoom);
+const nextCenter = unproject(anchorPx.x - (pointX-size.w/2), anchorPx.y - (pointY-size.h/2), zoom);
+return clampView({lat:nextCenter.lat, lng:nextCenter.lng, zoom:zoom});
+}
+function panToShopIfNeeded(id){
+if(state.mapUnavailable) return;
+const shop = BOARD.shops.find(s=>s.id===id);
+const size = mapSize();
+if(!shop || size.w===0) return;
+const view = mapState.view;
+const center = project(view.lat, view.lng, view.zoom);
+const pos = project(shop.lat, shop.lng, view.zoom);
+const x = pos.x - center.x + size.w/2;
+const y = pos.y - center.y + size.h/2;
+if(x<40 || x>size.w-40 || y<60 || y>size.h-40){
+mapState.activePreset = null;
+animateMapTo({lat:shop.lat, lng:shop.lng, zoom:Math.max(view.zoom,15.6)});
+}
+}
+
+function initMap(){
+const el = mapEl();
+el.innerHTML =
+'<div id="tileLayer"></div><div id="pinLayer"></div>'
++ '<div class="map-controls presets" data-map-control>'
++ MAP_PRESETS.map(p=>'<button type="button" data-preset="'+p.key+'" aria-pressed="false">'+p.label+"</button>").join("")
++ "</div>"
++ '<div class="zoom-controls" data-map-control>'
++ '<button type="button" id="zoomIn" aria-label="地図を拡大">＋</button>'
++ '<div class="sep" aria-hidden="true"></div>'
++ '<button type="button" id="zoomOut" aria-label="地図を縮小">−</button>'
++ "</div>"
++ '<div class="legend-wrap" id="mapLegend"></div>'
++ '<a class="attribution" data-map-control href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>';
+
+el.querySelectorAll("[data-preset]").forEach(btn=>{
+btn.addEventListener("click", ()=>{
+const preset = MAP_PRESETS.find(p=>p.key===btn.getAttribute("data-preset"));
+if(preset){ mapState.activePreset = preset.key; animateMapTo(presetView(preset));}
+});
+});
+$("zoomIn").addEventListener("click", ()=>{ mapState.activePreset = null; animateMapTo({lat:mapState.view.lat,lng:mapState.view.lng,zoom:mapState.view.zoom+1});});
+$("zoomOut").addEventListener("click", ()=>{ mapState.activePreset = null; animateMapTo({lat:mapState.view.lat,lng:mapState.view.lng,zoom:mapState.view.zoom-1});});
+
+const localPoint = e=>{
+const rect = el.getBoundingClientRect();
+return {x:e.clientX-rect.left, y:e.clientY-rect.top};
+};
+el.addEventListener("wheel", e=>{
+e.preventDefault();
+cancelMapAnimation();
+mapState.activePreset = null;
+const p = localPoint(e);
+mapState.view = zoomAt(p.x, p.y, mapState.view.zoom + (e.deltaY<0?0.35:-0.35), mapState.view);
+updateMap();
+}, {passive:false});
+
+el.addEventListener("pointerdown", e=>{
+if(e.target.closest("[data-map-control]")) return;
+cancelMapAnimation();
+try{ el.setPointerCapture(e.pointerId);}catch(_err){}
+mapState.pointers.set(e.pointerId, localPoint(e));
+mapState.pinch = null;
+mapState.moved = 0;
+const pinEl = e.target.closest("[data-pin-id]");
+mapState.downPinId = pinEl? Number(pinEl.getAttribute("data-pin-id")): null;
+el.classList.add("dragging");
+});
+el.addEventListener("pointermove", e=>{
+const pointers = mapState.pointers;
+if(!pointers.has(e.pointerId)) return;
+const prevPoint = pointers.get(e.pointerId);
+const point = localPoint(e);
+pointers.set(e.pointerId, point);
+if(pointers.size===1){
+const dx = point.x-prevPoint.x, dy = point.y-prevPoint.y;
+mapState.moved += Math.abs(dx)+Math.abs(dy);
+if(mapState.moved>8) mapState.activePreset = null;
+const view = mapState.view;
+const center = project(view.lat, view.lng, view.zoom);
+const next = unproject(center.x-dx, center.y-dy, view.zoom);
+mapState.view = clampView({lat:next.lat, lng:next.lng, zoom:view.zoom});
+updateMap();
+}else if(pointers.size===2){
+const pts = Array.from(pointers.values());
+const a = pts[0], b = pts[1];
+const dist = Math.hypot(a.x-b.x, a.y-b.y);
+const midX = (a.x+b.x)/2, midY = (a.y+b.y)/2;
+const pinch = mapState.pinch;
+if(pinch && pinch.dist>0){
+mapState.moved += Math.abs(dist-pinch.dist)+Math.abs(midX-pinch.midX)+Math.abs(midY-pinch.midY);
+if(mapState.moved>8) mapState.activePreset = null;
+const zoomed = zoomAt(midX, midY, mapState.view.zoom + Math.log2(dist/pinch.dist), mapState.view);
+const center = project(zoomed.lat, zoomed.lng, zoomed.zoom);
+const panned = unproject(center.x-(midX-pinch.midX), center.y-(midY-pinch.midY), zoomed.zoom);
+mapState.view = clampView({lat:panned.lat, lng:panned.lng, zoom:zoomed.zoom});
+updateMap();
+}
+mapState.pinch = {dist:dist, midX:midX, midY:midY};
+}
+});
+const endPointer = e=>{
+const wasTracked = mapState.pointers.delete(e.pointerId);
+if(wasTracked && mapState.pointers.size===0){
+if(mapState.moved<=8 && mapState.downPinId!==null){
+selectShop(mapState.downPinId, true);
+}
+if(mapState.moved>8 || mapState.downPinId!==null) mapState.lastDragEnd = Date.now();
+mapState.downPinId = null;
+}
+if(mapState.pointers.size<2) mapState.pinch = null;
+if(mapState.pointers.size===0) el.classList.remove("dragging");
+};
+el.addEventListener("pointerup", endPointer);
+el.addEventListener("pointercancel", endPointer);
+el.addEventListener("click", e=>{
+
+if(Date.now()-mapState.lastDragEnd < 250) return;
+const pinEl = e.target.closest("[data-pin-id]");
+if(pinEl && e.detail===0) selectShop(Number(pinEl.getAttribute("data-pin-id")), true);
+}, true);
+el.addEventListener("dblclick", e=>{
+const p = localPoint(e);
+mapState.activePreset = null;
+animateMapTo(zoomAt(p.x, p.y, mapState.view.zoom+1, mapState.view));
+});
+el.addEventListener("keydown", e=>{
+const step = 80;
+const view = mapState.view;
+const center = project(view.lat, view.lng, view.zoom);
+if(e.key==="+" || e.key==="=") animateMapTo({lat:view.lat,lng:view.lng,zoom:view.zoom+1});
+else if(e.key==="-") animateMapTo({lat:view.lat,lng:view.lng,zoom:view.zoom-1});
+else if(e.key==="ArrowLeft"){ const n=unproject(center.x-step,center.y,view.zoom); mapState.view=clampView({lat:n.lat,lng:n.lng,zoom:view.zoom}); updateMap();}
+else if(e.key==="ArrowRight"){ const n=unproject(center.x+step,center.y,view.zoom); mapState.view=clampView({lat:n.lat,lng:n.lng,zoom:view.zoom}); updateMap();}
+else if(e.key==="ArrowUp"){ const n=unproject(center.x,center.y-step,view.zoom); mapState.view=clampView({lat:n.lat,lng:n.lng,zoom:view.zoom}); updateMap();}
+else if(e.key==="ArrowDown"){ const n=unproject(center.x,center.y+step,view.zoom); mapState.view=clampView({lat:n.lat,lng:n.lng,zoom:view.zoom}); updateMap();}
+else return;
+mapState.activePreset = null;
+e.preventDefault();
+});
+if(window.ResizeObserver){
+new ResizeObserver(()=>{ refitActivePreset(); updateMap();}).observe(el);
+}
+if(document.fonts && document.fonts.ready){
+document.fonts.ready.then(()=>{ measureLabels(); positionPins();});
+}
+}
+
+function showMapUnavailable(){
+state.mapUnavailable=true;
+mapEl().hidden=true;
+$("mapUnavailable").hidden=false;
+$("mapHint").textContent="地図タイルを読み込めませんでした";
+}
+
+function renderAll(){
+nowJst = jstNowOf(Date.now());
+const all = entriesAll();
+const filtered = filteredEntries(all);
+renderHeader(all);
+renderCheckBar();
+renderFilters(all);
+renderList(filtered);
+renderDetail(all);
+renderMapNote();
+const legendEl = $("mapLegend");
+if(legendEl) legendEl.innerHTML = legendHtml();
+refitActivePreset();
+renderPins(filtered);
+updateMap();
+if(scrollToDetail && state.selectedId!==null){
+scrollToDetail = false;
+$("detail").scrollIntoView({behavior:"smooth", block:"start"});
+}
+}
+$("prevDay").addEventListener("click", ()=>{ state.viewDate = shiftDate(state.viewDate,-1); onDateChanged();});
+$("nextDay").addEventListener("click", ()=>{ state.viewDate = shiftDate(state.viewDate,1); onDateChanged();});
+$("search").addEventListener("input", e=>{ state.search = e.target.value; renderAll();});
+initMap();
+renderAll();
+
+setInterval(()=>{ renderAll();}, 30000);
+</script>
+</body>
+</html>
