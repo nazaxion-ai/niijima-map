@@ -72,7 +72,6 @@ input[type="date"]{border:0;border-radius:999px;background:#fff;color:#16323f;pa
 #map{position:relative;height:56dvh;min-height:21rem;width:100%;overflow:hidden;background:#cfe8f2;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;outline:none}
 #map.dragging{cursor:grabbing}
 #map .tile{position:absolute;max-width:none;pointer-events:none}
-.map-note{padding:.5rem .8rem;font-size:.76rem;color:var(--dim)}
 .map-controls{position:absolute;top:.5rem;z-index:30;display:flex;overflow:hidden;border-radius:999px;background:rgba(255,255,255,.95);box-shadow:0 1px 5px rgba(6,34,47,.3)}
 .map-controls.presets{left:.5rem}
 .map-controls button{padding:.35rem .8rem;font-size:.9rem;font-weight:700;color:#5b7482;white-space:nowrap}
@@ -83,14 +82,13 @@ input[type="date"]{border:0;border-radius:999px;background:#fff;color:#16323f;pa
 .zoom-controls button:disabled{opacity:.4}
 .zoom-controls .sep{margin:0 .5rem;border-top:1px solid #cfe0e8}
 .attribution{position:absolute;right:.5rem;bottom:.5rem;z-index:30;background:rgba(255,255,255,.85);padding:.1rem .4rem;font-size:10px;color:#16323f;text-decoration:none}
-.legend-wrap{position:absolute;left:.5rem;bottom:.5rem;z-index:30;max-width:calc(100% - 1rem)}
-.legend{pointer-events:none;border-radius:12px;background:rgba(255,255,255,.94);padding:.5rem .65rem;box-shadow:0 1px 6px rgba(6,34,47,.3);color:#16323f}
-.legend-row{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .8rem;font-size:11px;font-weight:700;line-height:1.3}
-.legend-row + .legend-row{margin-top:.35rem;gap:.3rem .65rem}
+.legend-wrap{padding:.5rem .8rem .6rem}
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .8rem;color:var(--text);font-size:11px;font-weight:700;line-height:1.3}
+.legend-row{display:contents}
 .legend .legend-item{display:inline-flex;align-items:center;gap:.35rem}
-.legend .legend-dim{color:#5b7482}
+.legend .legend-dim{color:var(--dim)}
 .legend .dot{display:inline-block;width:10px;height:10px;border-radius:999px;border:1px solid #fff;box-shadow:0 0 2px rgba(6,34,47,.4)}
-.legend-note{margin-top:.35rem;font-size:10.5px;font-weight:700;color:#92400e;line-height:1.35}
+.legend-note{flex-basis:100%;font-size:10.5px;font-weight:700;color:var(--st-unknown);line-height:1.35}
 
 .pin{position:absolute;width:0;height:0;padding:0;min-height:0}
 .pin-label{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:.25rem;max-width:11rem;padding:.12rem .55rem;box-shadow:0 1px 4px rgba(6,34,47,.35);background:rgba(255,255,255,.94);white-space:nowrap}
@@ -196,10 +194,9 @@ header{position:static}
 .map-toolbar .map-hint{display:none}
 .map-toolbar .map-count{font-size:.75rem}
 #map{height:41dvh;min-height:15rem;max-height:23rem}
-.legend{padding:.35rem .5rem}
-.legend-row{font-size:10px;gap:.2rem .5rem}
-.legend-note{display:none}
-.map-note{padding:.4rem .7rem;font-size:.7rem}
+.legend-wrap{padding:.4rem .6rem .5rem}
+.legend{font-size:10px;gap:.25rem .55rem}
+.legend-note{font-size:9.5px}
 .detail{scroll-margin-top:11.5rem}
 }
 </style>
@@ -240,7 +237,7 @@ header{position:static}
 </div>
 <div id="map" role="application" tabindex="0" aria-label="新島の日本語地図。ドラッグで移動、ピンチやボタンで拡大縮小できます"></div>
 <div id="mapUnavailable" class="map-unavailable" role="status" hidden>地図タイルを読み込めませんでした。通信環境をご確認のうえ、ページを再読み込みしてください。店舗一覧から営業状況は確認できます。</div>
-<p class="map-note" id="mapNote"></p>
+<div class="legend-wrap" id="mapLegend"></div>
 </section>
 
 <section class="card detail" id="detail" hidden></section>
@@ -1067,12 +1064,6 @@ return '<div class="legend" aria-label="地図の凡例">'
 + (today ? '<div class="legend-note">「要確認」タグ・破線枠＝当日案内板で未確認の営業予定（定休日判定のみ）</div>' : "")
 + "</div>";
 }
-function renderMapNote(){
-$("mapNote").textContent = "ピンの形は種別（丸＝飲食店、四角＝商店、横長＝両方）、色は営業状況を表します。"
-+ (isTodayView() ? "当日表示では、営業時間を過ぎた店に「終了」、開店前の店に「開店前」タグが付きます。当日メモでも通常営業時間でも終了時刻が分からない店は、22:00以降「営業終了（閉店）」扱いになります。当日案内板で確認できていない営業予定の店には「要確認」タグと破線枠が付きます（定休日判定のみ）。" : "")
-+ "位置が近い店はピンと店名をずらして表示し、同じ場所の店は両方表示します。混み合う場所では入りきらない店名を間引くため、地図を拡大すると表示される店名が増えます。"
-+ "店名ピンをタップすると詳細が表示されます。";
-}
 
 let scrollToDetail = false;
 function selectShop(id, scroll){
@@ -1134,7 +1125,7 @@ activePreset: "honmura"
 };
 function mapEl(){ return $("map");}
 function mapSize(){ const el = mapEl(); return {w:el.clientWidth, h:el.clientHeight};}
-/* 若郷拡大・島全体は、対象店がボタン・凡例に隠れず画面内に収まる表示を画面サイズから計算する */
+/* 若郷拡大・島全体は、対象店がボタンに隠れず画面内に収まる表示を画面サイズから計算する */
 function presetView(preset){
 if(!preset.fitAll && !preset.fitIds) return preset.view;
 const size = mapSize();
@@ -1145,9 +1136,7 @@ if(shops.length===0) return preset.view;
 const pts = shops.map(s=>project(s.lat, s.lng, 0));
 const minX = Math.min(...pts.map(p=>p.x)), maxX = Math.max(...pts.map(p=>p.x));
 const minY = Math.min(...pts.map(p=>p.y)), maxY = Math.max(...pts.map(p=>p.y));
-const legend = document.querySelector(".legend-wrap");
-const pad = {top:56, right:68, left:68,
-bottom:Math.max(36, (legend? legend.offsetHeight: 0) + 16)};
+const pad = {top:56, right:68, left:68, bottom:36};
 const availW = Math.max(80, size.w - pad.left - pad.right);
 const availH = Math.max(80, size.h - pad.top - pad.bottom);
 let zoom = Math.log2(Math.min(availW/Math.max(maxX-minX,1e-9), availH/Math.max(maxY-minY,1e-9)));
@@ -1324,7 +1313,7 @@ it.my = it.y + dy/dist*24;
 /* 店名ラベル: 優先度の高い店から、重ならない候補位置に置く。入りきらない店名は間引く（拡大で表示） */
 const showNames = mapState.view.zoom >= 14.3;
 const controlRects = [];
-[".map-controls.presets", ".zoom-controls", ".legend-wrap", ".attribution"].forEach(sel=>{
+[".map-controls.presets", ".zoom-controls", ".attribution"].forEach(sel=>{
 const c = document.querySelector(sel);
 if(c && c.offsetWidth>0){
 controlRects.push({x1:c.offsetLeft-3, y1:c.offsetTop-3,
@@ -1527,7 +1516,6 @@ el.innerHTML =
 + '<div class="sep" aria-hidden="true"></div>'
 + '<button type="button" id="zoomOut" aria-label="地図を縮小">−</button>'
 + "</div>"
-+ '<div class="legend-wrap" id="mapLegend"></div>'
 + '<a class="attribution" data-map-control href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>';
 
 el.querySelectorAll("[data-preset]").forEach(btn=>{
@@ -1659,7 +1647,6 @@ renderCheckBar();
 renderFilters(all);
 renderList(filtered);
 renderDetail(all);
-renderMapNote();
 const legendEl = $("mapLegend");
 if(legendEl) legendEl.innerHTML = legendHtml();
 refitActivePreset();
