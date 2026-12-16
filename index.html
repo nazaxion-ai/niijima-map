@@ -68,6 +68,7 @@ input[type="date"]{border:0;border-radius:999px;background:#fff;color:#16323f;pa
 .map-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .6rem;padding:.5rem .8rem}
 .map-toolbar .map-title{font-size:.9rem;font-weight:700;color:var(--dim)}
 .map-toolbar .map-hint{font-size:.76rem;color:var(--dim)}
+.map-toolbar .map-count{margin-left:auto;border-radius:999px;background:var(--surface-alt);padding:.15rem .65rem;font-size:.8rem;font-weight:700;color:var(--text);white-space:nowrap}
 #map{position:relative;height:56dvh;min-height:21rem;width:100%;overflow:hidden;background:#cfe8f2;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;outline:none}
 #map.dragging{cursor:grabbing}
 #map .tile{position:absolute;max-width:none;pointer-events:none}
@@ -176,10 +177,18 @@ footer p{margin:.35rem 0}
 <main class="wrap">
 <section class="card checkbar" aria-label="当日営業確認の状況" id="checkBar"></section>
 
+<section class="card filters" aria-label="絞り込み">
+<input type="search" class="search" id="search" aria-label="店名・住所で検索" placeholder="店名・住所で検索" />
+<div class="filter-row" role="group" aria-label="飲食店・商店で絞り込み" id="kindFilters"></div>
+<div class="filter-row" role="group" aria-label="営業状況で絞り込み" id="statusFilters"></div>
+<div class="filter-row" id="categoryFilters"></div>
+</section>
+
 <section class="card map-card" aria-label="地図">
 <div class="map-toolbar">
 <span class="map-title">地図（日本語）</span>
 <span class="map-hint" id="mapHint">拡大・縮小・ドラッグ移動ができます</span>
+<span class="map-count" id="mapCount" role="status"></span>
 </div>
 <div id="map" role="application" tabindex="0" aria-label="新島の日本語地図。ドラッグで移動、ピンチやボタンで拡大縮小できます"></div>
 <div id="mapUnavailable" class="map-unavailable" role="status" hidden>地図タイルを読み込めませんでした。通信環境をご確認のうえ、ページを再読み込みしてください。店舗一覧から営業状況は確認できます。</div>
@@ -187,13 +196,6 @@ footer p{margin:.35rem 0}
 </section>
 
 <section class="card detail" id="detail" hidden></section>
-
-<section class="card filters" aria-label="絞り込み">
-<input type="search" class="search" id="search" aria-label="店名・住所で検索" placeholder="店名・住所で検索" />
-<div class="filter-row" role="group" aria-label="飲食店・商店で絞り込み" id="kindFilters"></div>
-<div class="filter-row" role="group" aria-label="営業状況で絞り込み" id="statusFilters"></div>
-<div class="filter-row" id="categoryFilters"></div>
-</section>
 
 <section class="list-section" aria-label="店舗一覧">
 <h2 id="listTitle"></h2>
@@ -1600,6 +1602,8 @@ renderMapNote();
 const legendEl = $("mapLegend");
 if(legendEl) legendEl.innerHTML = legendHtml();
 refitActivePreset();
+/* 絞り込み（検索・種別・営業状況・カテゴリ）は一覧と地図ピンの両方に反映する */
+$("mapCount").textContent = "地図表示 "+filtered.filter(e=>e.shop.lat!=null && e.shop.lng!=null).length+"件";
 renderPins(filtered);
 updateMap();
 if(scrollToDetail && state.selectedId!==null){
