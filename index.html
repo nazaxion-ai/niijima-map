@@ -155,7 +155,7 @@ input[type="date"]{border:0;border-radius:999px;background:#fff;color:#16323f;pa
 .filter-chip.status[aria-pressed="true"]{background:var(--coral);color:#fff}
 .filter-chip.kind-food[aria-pressed="true"]{background:var(--kind-food-strong);color:#fff}
 .filter-chip.kind-shop[aria-pressed="true"]{background:var(--kind-shop-strong);color:#fff}
-.filter-chip.all-shops{margin-left:auto;border:1.5px dashed var(--accent);background:transparent;color:var(--accent)}
+.filter-chip.all-shops{border:1.5px dashed var(--accent);background:transparent;color:var(--accent)}
 .filter-chip.all-shops[aria-pressed="true"]{border-style:solid;background:var(--accent);color:var(--on-accent)}
 
 .list-section{margin-top:.9rem}
@@ -1012,14 +1012,9 @@ $("kindFilters").innerHTML = '<span class="filter-label">種別</span>'
 '<button type="button" class="filter-chip kind-'+f.key+'" data-kind="'+f.key+'" aria-pressed="'+(state.kindFilter===f.key)+'">'
 + (f.key!=="all" ? kindIconHtml(f.key,14) : "") + chipLabelHtml(f.label,f.short)
 + ' <span class="chip-count">'+kindCounts[f.key]+"</span></button>"
-).join("")
-+ '<button type="button" class="filter-chip all-shops" id="allShopsBtn" aria-pressed="'+isAllShops+'" aria-label="営業状況・種別・カテゴリ・検索を解除して全店表示">全店表示 <span class="chip-count">'+kindCounts.all+"</span></button>";
+).join("");
 $("kindFilters").querySelectorAll("[data-kind]").forEach(btn=>{
 btn.addEventListener("click", ()=>{ state.kindFilter = btn.getAttribute("data-kind"); renderAll(); });
-});
-$("allShopsBtn").addEventListener("click", ()=>{
-state.statusFilter = "all"; state.kindFilter = "all"; state.category = "all"; state.search = ""; $("search").value = "";
-renderAll();
 });
 
 const today = isTodayView();
@@ -1032,9 +1027,14 @@ $("statusFilters").innerHTML = '<span class="filter-label">営業状況</span>'
 + STATUS_FILTERS.filter(f=>today || !f.todayOnly).map(f=>
 '<button type="button" class="filter-chip status" data-status="'+f.key+'" aria-pressed="'+(state.statusFilter===f.key)+'">'
 + chipLabelHtml(f.label,f.short)+' <span class="chip-count">'+sfCounts[f.key]+"</span></button>"
++ (f.key==="open" ? '<button type="button" class="filter-chip all-shops" id="allShopsBtn" aria-pressed="'+isAllShops+'" aria-label="営業状況・種別・カテゴリ・検索を解除して全店表示">全店表示 <span class="chip-count">'+kindCounts.all+"</span></button>" : "")
 ).join("");
 $("statusFilters").querySelectorAll("[data-status]").forEach(btn=>{
 btn.addEventListener("click", ()=>{ const key = btn.getAttribute("data-status"); state.statusFilter = state.statusFilter===key ? "all" : key; renderAll(); });
+});
+$("allShopsBtn").addEventListener("click", ()=>{
+state.statusFilter = "all"; state.kindFilter = "all"; state.category = "all"; state.search = ""; $("search").value = "";
+renderAll();
 });
 
 $("categoryFilters").innerHTML = CATEGORY_GROUPS.map(g=>
