@@ -207,7 +207,7 @@ footer p{margin:.35rem 0}
 <a href="https://x.com/niijima_info" target="_blank" rel="noopener">X @niijima_info</a>・
 <a href="https://www.instagram.com/niijima_info/" target="_blank" rel="noopener">Instagram @niijima_info</a>
 </p>
-<p>営業予定はHPの定休日から判定しています。当日表示の開店前／中休み／営業終了は、案内板で確認済みの時間帯（あれば）かHPの営業時間から、確実に判定できる店だけ表示します。時期により変わることがあります。</p>
+<p>営業予定はHPの定休日から判定しています。当日表示の開店前／中休み／営業終了は、案内板で確認済みの時間帯（あれば）かHPの営業時間から判定します。終了時刻が分からない店は、22:00以降「営業終了（閉店）」扱いにします（実際は営業している場合があります）。時期により変わることがあります。</p>
 <p id="footerUpdated"></p>
 </footer>
 </main>
@@ -503,10 +503,16 @@ return { kind: "open", closesAt: range.end - 1440 };
 }
 }
 if (ranges.length === 0) {
-if (parsed.openEndedStart !== null &&
-parsed.canJudgeBefore &&
-nowMinutes < parsed.openEndedStart) {
-return { kind: "before", opensAt: parsed.openEndedStart };
+if (parsed.openEndedStart !== null && nowMinutes < parsed.openEndedStart) {
+return parsed.canJudgeBefore
+? { kind: "before", opensAt: parsed.openEndedStart }
+: { kind: "unknown" };
+}
+/* 終了時刻不明（開始時刻のみ・営業時間不明など）の店は、22時以降は営業終了扱いにする。
+   22時以降に開く店は、その晩は対象にしない */
+if (nowMinutes >= 22 * 60 && !parsed.canJudgeFinished &&
+(parsed.openEndedStart === null || parsed.openEndedStart < 22 * 60)) {
+return { kind: "finished", closedAt: 22 * 60, assumed: true };
 }
 return { kind: "unknown" };
 }
@@ -532,9 +538,12 @@ return { kind: "break", opensAt: next.start };
 }
 }
 if (nowMinutes >= last.end) {
-return parsed.canJudgeFinished
-? { kind: "finished", closedAt: last.end }
-: { kind: "unknown" };
+if (parsed.canJudgeFinished)
+return { kind: "finished", closedAt: last.end };
+/* 終了時刻が確定できない店（部分的な時間帯のみ等）も、22時以降は営業終了扱いにする */
+if (nowMinutes >= 22 * 60)
+return { kind: "finished", closedAt: Math.max(last.end, 22 * 60), assumed: true };
+return { kind: "unknown" };
 }
 return { kind: "unknown" };
 }
@@ -683,7 +692,10 @@ function statusLabelOf(entry){
 const suffix = entry.needsCheck ? "（要確認）" : "";
 if(entry.status==="beforeOpen" && entry.phase.kind==="before") return "開店前（"+formatMinutes(entry.phase.opensAt)+"〜）"+suffix;
 if(entry.status==="break" && entry.phase.kind==="break") return "中休み（"+formatMinutes(entry.phase.opensAt)+"〜再開）"+suffix;
-if(entry.status==="finished" && entry.phase.kind==="finished") return "営業終了（"+formatMinutes(entry.phase.closedAt)+"まで）"+suffix;
+if(entry.status==="finished" && entry.phase.kind==="finished"){
+if(entry.phase.assumed) return "営業終了（終了時刻不明のため"+(entry.phase.closedAt>22*60 ? "" : "22時で")+"営業終了扱い）"+suffix;
+return "営業終了（"+formatMinutes(entry.phase.closedAt)+"まで）"+suffix;
+}
 return STATUS_META[entry.status].label + suffix;
 }
 function pinTagsOf(entry){
@@ -912,7 +924,13 @@ html += "</p>";
 if(sel.needsCheck){
 html += '<p class="detail-note">当日案内板で確認できていない営業予定です（要確認）。表示はHPの定休日判定のみで、臨時休業などの可能性があります。</p>';
 }
-if(today && sel.baseStatus==="unknown" && (sel.status==="finished"||sel.status==="beforeOpen"||sel.status==="break")){
+if(today && sel.phase.kind==="finished" && sel.phase.assumed){
+html += '<p class="detail-note">'
++ (sel.baseStatus==="unknown" ? "不定期営業で終了時刻も分からないため、" : "終了時刻が分からないため、")
++ (sel.phase.closedAt>22*60 ? "営業終了（閉店）扱いにしています。" : "22:00以降は営業終了（閉店）扱いにしています。")
++ (sel.baseStatus==="unknown" ? "今日開いていたかも含め、実際は異なる場合があります。" : "実際は営業している場合があります。")
++ '</p>';
+}else if(today && sel.baseStatus==="unknown" && (sel.status==="finished"||sel.status==="beforeOpen"||sel.status==="break")){
 html += '<p class="detail-note">不定期営業のため、今日'+(sel.status==="finished"?"開いていたか":"開くか")+'は要確認です（時刻は営業時間表記から判定）。</p>';
 }
 if(state.viewDate===BOARD.date && shop.conf && BOARD.lastCheck){
@@ -978,7 +996,7 @@ return '<div class="legend" aria-label="地図の凡例">'
 }
 function renderMapNote(){
 $("mapNote").textContent = "ピンの形は種別（丸＝飲食店、四角＝商店、横長＝両方）、色は営業状況を表します。"
-+ (isTodayView() ? "当日表示では、営業時間を過ぎた店に「終了」、開店前の店に「開店前」タグが付きます。当日案内板で確認できていない営業予定の店には「要確認」タグと破線枠が付きます（定休日判定のみ）。" : "")
++ (isTodayView() ? "当日表示では、営業時間を過ぎた店に「終了」、開店前の店に「開店前」タグが付きます。終了時刻が分からない店は、22:00以降「営業終了（閉店）」扱いになります。当日案内板で確認できていない営業予定の店には「要確認」タグと破線枠が付きます（定休日判定のみ）。" : "")
 + "位置が近い店はピンと店名をずらして表示し、同じ場所の店は両方表示します。混み合う場所では入りきらない店名を間引くため、地図を拡大すると表示される店名が増えます。"
 + "店名ピンをタップすると詳細が表示されます。";
 }
