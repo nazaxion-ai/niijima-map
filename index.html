@@ -433,6 +433,9 @@ else
 return UNKNOWN;
 }
 text = segs.join("／");
+/* 「8:30~16:00(季節によって変動)」は注記を除いて通常時間で判定する。
+   注記ごと判定不可にすると、深夜0時台に営業中表示になってしまう */
+text = text.replace(/[（(][^）)]*(?:季節によって変動|時期によって|季節により変動)[^）)]*[）)]/g, "");
 if (/季節によって変動|時期によって|季節により変動/.test(text))
 return UNKNOWN;
 if (/GW|ゴールデンウィーク|お盆/.test(text))
@@ -805,17 +808,34 @@ return closed ? "closed" : "open";
 }
 function displayStatusOf(shop, date, isToday, now){
 const baseStatus = baseStatusOf(shop, date);
-
 const needsCheck = isToday && baseStatus==="open";
-if(!isToday || baseStatus==="closed" || baseStatus==="confirmedClosed" || baseStatus==="suspended"){
+if(!isToday || baseStatus==="suspended"){
 return {status:baseStatus, baseStatus:baseStatus, phase:{kind:"unknown"}, needsCheck:needsCheck};
 }
-const yesterdayMayBeOpen = !shop.susp && regularClosedOn(shop, shiftDate(date,-1)) !== true;
+/* 前日の深夜営業（24時超え閉店）が続いている間は、今日が定休日でも営業中。
+   確認データの日付が前日のまま日付が変わった場合も、前日確認済みなら確認済みとして扱う */
+const yesterday = shiftDate(date,-1);
+const yesterdayConf = yesterday===BOARD.date ? shop.conf : null;
+const yesterdayClosed = yesterdayConf ? yesterdayConf.status==="closed" : regularClosedOn(shop, yesterday)===true;
+if(!yesterdayClosed && now.minutes<5*60){
+const yPhase = timePhaseOf(
+{hoursText: shop.hours || null,
+confirmedNote: (yesterdayConf && yesterdayConf.status==="open") ? (yesterdayConf.note || null) : null,
+categories: shop.cats},
+now.minutes, Number(yesterday.slice(5,7)), weekdayOf(yesterday), true);
+if(yPhase.kind==="open" && yPhase.closesAt!==null && yPhase.closesAt<=5*60){
+const confirmed = !!(yesterdayConf && yesterdayConf.status==="open");
+return {status:confirmed?"confirmedOpen":"open", baseStatus:confirmed?"confirmedOpen":"open", phase:yPhase, needsCheck:!confirmed};
+}
+}
+if(baseStatus==="closed" || baseStatus==="confirmedClosed"){
+return {status:baseStatus, baseStatus:baseStatus, phase:{kind:"unknown"}, needsCheck:needsCheck};
+}
 const phase = timePhaseOf(
 {hoursText: shop.hours || null,
 confirmedNote: (date===BOARD.date && shop.conf && shop.conf.status==="open") ? (shop.conf.note || null) : null,
 categories: shop.cats},
-now.minutes, now.month, now.weekday, yesterdayMayBeOpen);
+now.minutes, now.month, now.weekday, !yesterdayClosed);
 if(shop.pmClosed && shop.pmClosed.indexOf(now.weekday)>=0 && now.minutes>=12*60
 && !(baseStatus==="confirmedOpen" && phase.kind==="open" && phase.closesAt>12*60)){
 return {status:"finished", baseStatus:baseStatus, phase:{kind:"finished", closedAt:12*60}, needsCheck:needsCheck};
@@ -823,6 +843,11 @@ return {status:"finished", baseStatus:baseStatus, phase:{kind:"finished", closed
 if(phase.kind==="before") return {status:"beforeOpen", baseStatus:baseStatus, phase:phase, needsCheck:needsCheck};
 if(phase.kind==="break") return {status:"break", baseStatus:baseStatus, phase:phase, needsCheck:needsCheck};
 if(phase.kind==="finished") return {status:"finished", baseStatus:baseStatus, phase:phase, needsCheck:needsCheck};
+/* 営業時間が判定できない店は深夜〜早朝（5時前）は開店前扱いにする。
+   0時台に営業中になるのは24時・25時閉店の深夜営業店だけ */
+if(phase.kind==="unknown" && now.minutes<5*60 && (baseStatus==="open" || baseStatus==="confirmedOpen")){
+return {status:"beforeOpen", baseStatus:baseStatus, phase:phase, needsCheck:needsCheck};
+}
 return {status:baseStatus, baseStatus:baseStatus, phase:phase, needsCheck:needsCheck};
 }
 function statusLabelOf(entry){
@@ -1738,7 +1763,10 @@ $("mapHint").textContent="地図タイルを読み込めませんでした";
 }
 
 function renderAll(){
+const prevDate = nowJst.date;
 nowJst = jstNowOf(Date.now());
+/* 開いたまま日付が変わったら、「今日」表示も翌日に追随させる */
+if(state.viewDate===prevDate && nowJst.date!==prevDate) state.viewDate = nowJst.date;
 const all = entriesAll();
 const filtered = filteredEntries(all);
 renderHeader(all);
