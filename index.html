@@ -280,22 +280,23 @@ header{position:static}
 /* データ（朝8:00・昼12:30・夕17:00の確認で差し替え）: date=当日確認の対象日、shops[].conf=その日の案内板確認（文字列=営業、"!"始まり=休業、残りが時間帯メモ）。圧縮表記: src数値=案内所/shop/数値/、addrは「新島村」省略、url"@"始まり=instagram.com/以降、tel4桁=04992-5-以降。PHOTOSはuploads/以降のパスを","区切り（"|alt|WxH"省略可、既定alt=店名・600x375）。 */
 const BOARD = {
 date: "2026-12-19",
-lastCheck: {checkedAt:"2026-12-19T03:26:42.900Z", confirmedCount:25, date:"2026-12-19", ok:true, slot:"noon", source:"x",
-summary:"新島村観光案内所X（ミラー経由）の12/19（土）営業案内板2枚を読み取り、営業25店を記録。11:14の更新投稿で島食堂マルゴーは夜休みのためランチのみ記録。定休日と食い違う店はなし。"},
+lastCheck: {checkedAt:"2026-12-19T08:01:00.000Z", confirmedCount:25, date:"2026-12-19", ok:true, slot:"evening", source:"x",
+summary:"Xミラーで12/19（土）の営業案内板（本日の飲食店情報）と島食堂マルゴーの夜休み更新投稿を確認し、営業25店を記録。定休日と案内板の食い違いはなし。夕方の「明日のモーニング・ランチ」投稿は明日分のため除外した。"},
 checksToday: [
 {slot:"morning", ok:true, source:"x"},
-{slot:"noon", ok:true, source:"x"}
+{slot:"noon", ok:true, source:"x"},
+{slot:"evening", ok:true, source:"x"}
 ],
 shopsUpdatedAt: "2026-12-16T05:52:52.070Z",
 shops: [
 {id:20,name:"1992 by ニイジマサイダー",addr:"本村4-3−16",cats:["cafe","dinner"],closed:"平日",wd:[1,2,3,4,5],hours:"9:00-18:30",tel:"050-3551-1992",url:"@islandscider/",src:2992,lat:34.373691,lng:139.257531},
 {id:38,name:"BAR 桶庄",addr:"本村4-3-6",cats:["bar"],closed:"不定休",hours:"20:30-24:00（事前にお問い合わせください）",tel:"080-1269-9750",url:"@niijima.okeshou/",src:2942,lat:34.374352,lng:139.256225},
-{id:1,name:"CAFÉ BENI",addr:"東京都新島村本村6-1",cats:["morning","takeout","cafe"],closed:"水曜日",wd:[3],hours:"8:00-17:00",tel:"0055",url:"https://niijima-beniya.com/",src:2487,lat:34.375652,lng:139.25389,conf:"朝ごはん・カフェ・テイクアウト 8:00-17:00"},
+{id:1,name:"CAFÉ BENI",addr:"東京都新島村本村6-1",cats:["morning","takeout","cafe"],closed:"水曜日",wd:[3],hours:"8:00-17:00",tel:"0055",url:"https://niijima-beniya.com/",src:2487,lat:34.375652,lng:139.25389,conf:"朝ごはん・テイクアウト・カフェ 8:00-17:00"},
 {id:60,name:"ITOHYA",addr:"本村1-8-14",cats:["etcshop"],hours:"9:30~18:30",src:3230,lat:34.376971,lng:139.255783},
 {id:21,name:"MAYUKA",addr:"本村5-7-14",cats:["cafe"],closed:"月・火曜日",wd:[1,2],hours:"14:00-18:00",tel:"0538",src:2985,lat:34.370732,lng:139.254817},
 {id:49,name:"OIGIE Shop",addr:"本村1-7-6",cats:["souvenirshop"],closed:"不定休",hours:"10:00~17:00",url:"http://oigie-niijima.com/",src:3213,lat:34.377341,lng:139.255797},
 {id:4,name:"POOL",addr:"本村2-9-23",cats:["lanch","cafe"],closed:"木・金",wd:[4,5],hours:"10:00-15:30(l.o.15:00)",tel:"0048",url:"@pool_island_cafe/",src:2998,lat:34.381721,lng:139.255844},
-{id:39,name:"PUB クロンボ",addr:"本村1-13-11",cats:["bar"],closed:"木曜日",wd:[4],hours:"20:00-25:00",tel:"1626",url:"@niijima_kuronbo/",src:2939,lat:34.376671,lng:139.254593,conf:"Bar 20:00-01:00"},
+{id:39,name:"PUB クロンボ",addr:"本村1-13-11",cats:["bar"],closed:"木曜日",wd:[4],hours:"20:00-25:00",tel:"1626",url:"@niijima_kuronbo/",src:2939,lat:34.376671,lng:139.254593,conf:"夜 20:00-01:00"},
 {id:29,name:"STEAK HOUSE 白砂",addr:"本村6-2-15",cats:["dinner"],closed:"GW・お盆・毎週土日のみ営業",wd:[1,2,3,4,5],hours:"18：00-21：00（L.O.21:00）",tel:"1331",src:3038,lat:34.375463,lng:139.253786},
 {id:61,name:"Sol",addr:"本村6-1-2",cats:["etcshop"],closed:"木曜日",wd:[4],hours:"9:00~18:00（変更・在庫・レンタル状況はInstagramで発信）",tel:"Instagramよりお電話お願いします",url:"@niijima_in_the_sea/",src:5234,lat:34.375646,lng:139.254739},
 {id:28,name:"arato_Cafe_Bar",addr:"本村4-2−11",cats:["dinner"],closed:"日・月・祝",wd:[0,1],hours:"18:00-22:00（L.O. フード:21:00,ドリンク:21:30）",tel:"0120",url:"@arato_cafe_bar/",src:3046,lat:34.373971,lng:139.257931,conf:"夜 18:00-22:00"},
@@ -306,14 +307,14 @@ shops: [
 {id:56,name:"くさやの里",addr:"川原403",cats:["kusayashop"],closed:"土・日・祝",wd:[0,6],hours:"8:30~17:00(見学可能な曜日と時間も同様)（魚が無い日は見学不可）",tel:"1333",url:"https://niijimakusaya.com/",src:4258,lat:34.369257,lng:139.262744},
 {id:32,name:"とりてつ",addr:"本村9",cats:["dinner"],closed:"月曜日",wd:[1],hours:"17:00-22:00",url:"@niijima.toritetsu/",src:3034,lat:34.37561,lng:139.253124,conf:"夜 17:00-22:00"},
 {id:10,name:"どさん子 新島店",addr:"本村6-2-14",cats:["lanch","dinner"],closed:"水曜日（時期によって水・木定休）",wd:[3],hours:"ランチ：11:00-14:00（L.O.13:30）／ディナー：18:00-21:00（L.O.20:00）",tel:"0823",src:3070,lat:34.375585,lng:139.253592,conf:"ランチ 11:00-14:00／夜 18:00-21:00"},
-{id:11,name:"みかさ",addr:"本村6-4-4",cats:["lanch","takeout"],closed:"木・日(変動あり)",wd:[0,4],hours:"10:00-13:30（売り切れ次第終了）",tel:"080-1390-7043／090-5827-3408",url:"@mikasa_niijima/",src:3056,lat:34.374043,lng:139.253761,conf:"ランチ・テイクアウト 10:00-13:30（売り切れ次第終了）"},
-{id:19,name:"もやいずキッチン",addr:"本村5-6-5",cats:["takeout"],closed:"日・月（不定休あり）",wd:[0,1],hours:"10:30-売り切れ次第終了",tel:"1486",url:"https://sentakuya-m.com/",src:2953,lat:34.372946,lng:139.254053,conf:"テイクアウト10:30-14:00（14時台まで・売り切れ次第）／唐揚げタイム16:00-18:00（金土）"},
+{id:11,name:"みかさ",addr:"本村6-4-4",cats:["lanch","takeout"],closed:"木・日(変動あり)",wd:[0,4],hours:"10:00-13:30（売り切れ次第終了）",tel:"080-1390-7043／090-5827-3408",url:"@mikasa_niijima/",src:3056,lat:34.374043,lng:139.253761,conf:"ランチ・テイクアウト 10:00-13:30"},
+{id:19,name:"もやいずキッチン",addr:"本村5-6-5",cats:["takeout"],closed:"日・月（不定休あり）",wd:[0,1],hours:"10:30-売り切れ次第終了",tel:"1486",url:"https://sentakuya-m.com/",src:2953,lat:34.372946,lng:139.254053,conf:"テイクアウト 10:30-14:00頃"},
 {id:48,name:"よこた商店",addr:"本村1-8-12",cats:["etcshop","shop"],closed:"不定休",hours:"船の着発時間はタクシー対応によりお店を閉めているときがあります。",tel:"0375",src:3215,lat:34.377096,lng:139.255275},
-{id:27,name:"れすとはうす みんと",addr:"瀬戸山120 新島親水公園",cats:["lanch","cafe"],closed:"不定休",hours:"11:00-16:00（L.O.15:30）／冬期は11:00~15:30（L.O.15:00）パーティー予約のみ",tel:"1772",url:"@niijima_rest8/",src:2520,lat:34.362797,lng:139.254628,conf:"ランチ・カフェ10:00-16:00／冬季11:00-15:30"},
+{id:27,name:"れすとはうす みんと",addr:"瀬戸山120 新島親水公園",cats:["lanch","cafe"],closed:"不定休",hours:"11:00-16:00（L.O.15:30）／冬期は11:00~15:30（L.O.15:00）パーティー予約のみ",tel:"1772",url:"@niijima_rest8/",src:2520,lat:34.362797,lng:139.254628,conf:"ランチ・カフェ 10:00-16:00（冬期11:00-15:30）"},
 {id:22,name:"エトセトラ",addr:"本村1-9-6",cats:["cafe","bar"],closed:"営業情報をInstagramストーリズにて毎朝告知",hours:"カフェ10:00-16:00（L.O.15:30）／バー20:00-24:00（L.O.23:00）",tel:"04992-7-5176",url:"@niijima.etcetera/",src:2988,lat:34.376838,lng:139.253812},
 {id:42,name:"カネモ商店",addr:"本村1-5-6",cats:["shop"],closed:"木曜日",wd:[4],hours:"8:00～20:00",tel:"0041",src:3226,lat:34.376782,lng:139.25355},
-{id:23,name:"カラオケBAR がんばるじゃん",addr:"本村1-9-4",cats:["cafe","bar"],closed:"火",wd:[2],hours:"平日 20:00~24:00／土・日・祝日 13:00～17:00、20:00～24:00",tel:"04992-7-5539",url:"@niijima.ganbarujyan_2025/",src:5694,lat:34.376848,lng:139.254241,conf:"カラオケ13:00-17:00／夜20:00-24:00台（終了分はピンで判読不可）"},
-{id:24,name:"クロベェスタンド",addr:"本村6-2-14",cats:["cafe"],closed:"平日（GW・夏期は毎日営業）",wd:[1,2,3,4,5],openMonths:[7,8],hours:"11:00-14:00（L.O.13:30）／18:00-21:00 L.O.20:00",tel:"0823",url:"@kurobei_stand/",src:2982,lat:34.375585,lng:139.253592,conf:"カフェ11:00-14:00／18:00-21:00"},
+{id:23,name:"カラオケBAR がんばるじゃん",addr:"本村1-9-4",cats:["cafe","bar"],closed:"火",wd:[2],hours:"平日 20:00~24:00／土・日・祝日 13:00～17:00、20:00～24:00",tel:"04992-7-5539",url:"@niijima.ganbarujyan_2025/",src:5694,lat:34.376848,lng:139.254241,conf:"カフェ 13:00-17:00／夜 20:00-24:00頃"},
+{id:24,name:"クロベェスタンド",addr:"本村6-2-14",cats:["cafe"],closed:"平日（GW・夏期は毎日営業）",wd:[1,2,3,4,5],openMonths:[7,8],hours:"11:00-14:00（L.O.13:30）／18:00-21:00 L.O.20:00",tel:"0823",url:"@kurobei_stand/",src:2982,lat:34.375585,lng:139.253592,conf:"カフェ 11:00-14:00／夜 18:00-21:00"},
 {id:30,name:"サンシャイン",addr:"本村6-1",cats:["dinner"],closed:"日・月",wd:[0,1],hours:"18:00-22:00（フードL.O.21:00）",tel:"080-3713-4157",url:"@niijima_sunshine/",src:3011,lat:34.375227,lng:139.254564},
 {id:64,name:"ザ★ナギサ",addr:"東京都新島村本村1-9-5",cats:["dinner"],closed:"火曜日・第2・4月曜日",wd:[2],nth:[{weekday:1,weeks:[2,4]}],hours:"16:00〜21:00（L.O.）22:00閉店",tel:"04992-7-5212",url:"@_u/thenagisa2026",src:"https://www.instagram.com/_u/thenagisa2026",lat:34.376974,lng:139.253906,manual:true},
 {id:15,name:"ダイエイ",addr:"若郷7-2",cats:["takeout","shop"],closed:"なし",wd:[],hours:"8:30-19:00",tel:"0716",url:"@daieiwakago/",src:2958,lat:34.419932,lng:139.281707,conf:"テイクアウト8:30-19:00"},
@@ -332,11 +333,11 @@ shops: [
 {id:45,name:"前忠商店",addr:"本村5-1-12",cats:["souvenirshop","fishing","rentalcycle","shop"],closed:"なし",wd:[],hours:"8:00～20:00／夏季・連休は7:30～22:00",tel:"TEL:04992-5-0419／FAX:04992-5-0955",url:"https://r.goope.jp/sr-13-1336310019/",src:3169,lat:34.374971,lng:139.255003},
 {id:58,name:"吉山商店",addr:"本村1-6-8",cats:["kusayashop","rentalcycle"],closed:"無し※臨時休業あり",wd:[],hours:"8:00〜17:00(7,8月は7:30~18:00)",tel:"TEL:04992-5-0039／FAX:04992-5-1154",url:"https://r.goope.jp/sr-13-1336310033/",src:3184,lat:34.377502,lng:139.253861},
 {id:12,name:"夕濱亭",addr:"本村6-1-5",cats:["lanch","dinner"],closed:"不定休",hours:"ランチ：11:30-13:30（L.O.13:00）／ディナー：17:30-21:00（L.O.20:00）",tel:"1308",src:3061,lat:34.375546,lng:139.254167},
-{id:40,name:"大使館倶楽部",addr:"本村4-1-15",cats:["bar"],closed:"日曜・月曜",wd:[0,1],hours:"20:00-24:00（ドリンクL.O.23:30）",tel:"1019",src:2936,lat:34.375324,lng:139.25645,conf:"Bar 20:00-24:00"},
+{id:40,name:"大使館倶楽部",addr:"本村4-1-15",cats:["bar"],closed:"日曜・月曜",wd:[0,1],hours:"20:00-24:00（ドリンクL.O.23:30）",tel:"1019",src:2936,lat:34.375324,lng:139.25645,conf:"夜 20:00-24:00"},
 {id:46,name:"宮川商店",addr:"本村1-8-8",cats:["shop"],closed:"木曜日",wd:[4],hours:"9:00~18:30",tel:"TEL:04992-5-0123／FAX:04992-5-0123",src:3224,lat:34.376793,lng:139.254828},
 {id:47,name:"山文商店",addr:"本村6-10-12",cats:["souvenirshop","fishing","shop"],tel:"0576",src:3167,lat:34.376041,lng:139.253342},
 {id:31,name:"島酒場 一",addr:"本村6-4-16",cats:["dinner"],closed:"日曜日",wd:[0],hours:"17:00-21:45",tel:"04992-7-5316",url:"https://www.sagaramaru.com/shimasakabaichi",src:5610,lat:34.373232,lng:139.252872,conf:"夜 17:00-21:45"},
-{id:9,name:"島食堂マルゴー",addr:"本村6-10-2",cats:["lanch","dinner"],closed:"月・火曜日(7.8.9月は無休)",wd:[1,2],openMonths:[7,8,9],hours:"モーニング：7:00- 9:00（L.O.8:30）モーニングは主にGWに営業／ランチ：11:00-14:00（L.O.13:30）／ディナー：17:30-20:30（L.O.20:00）",tel:"04992-7-5180",url:"@0505marugo/",src:3079,lat:34.375728,lng:139.253407,conf:"11:00-14:00（夜は休み）"},
+{id:9,name:"島食堂マルゴー",addr:"本村6-10-2",cats:["lanch","dinner"],closed:"月・火曜日(7.8.9月は無休)",wd:[1,2],openMonths:[7,8,9],hours:"モーニング：7:00- 9:00（L.O.8:30）モーニングは主にGWに営業／ランチ：11:00-14:00（L.O.13:30）／ディナー：17:30-20:30（L.O.20:00）",tel:"04992-7-5180",url:"@0505marugo/",src:3079,lat:34.375728,lng:139.253407,conf:"ランチ 11:00-14:00（夜はお休み）"},
 {id:16,name:"新島ストア",addr:"本村5-7-12",cats:["supermarket","takeout"],closed:"木曜日",wd:[4],hours:"9:00〜19:00",tel:"TEL:04992-5-1068／FAX:04992-5-1366",src:3165,lat:34.370393,lng:139.255542,conf:"テイクアウト9:00-19:00"},
 {id:25,name:"新島村農業協同組合",addr:"本村1-5-9",cats:["cafe","shop"],closed:"土曜日",wd:[6],hours:"8:30-17:00",tel:"0046",url:"https://niijima-noukyo.or.jp/",src:2975,lat:34.376582,lng:139.253419},
 {id:51,name:"新島空港売店",addr:"字川原飛行場",cats:["souvenirshop"],closed:"元旦",wd:[],mdClosed:["01-01"],hours:"8:30〜12:00／13:30〜16:30",tel:"0842",url:"@niinen1987/",src:3205,lat:34.370404,lng:139.269456},
@@ -396,7 +397,7 @@ merged.push({ ...range });
 return merged;
 }
 
-function parseHoursText(rawText, month, weekday) {
+function parseHoursText(rawText, month, weekday, isConfirmedNote) {
 let text = normalize(rawText);
 /* 区分（／区切り）ごとに曜日別・季節別の時間を選び、その日の時間で判定する。
    夏期・冬期の区切りがHPにない店は夏期=7・8月、冬期=12〜2月として扱う。
@@ -469,6 +470,25 @@ canJudgeFinished: true,
 };
 }
 }
+/* 「10:00-16:00（冬期11:00-15:30）」は括弧内がその季節の時間帯。
+   対象季節なら直前の時間帯を括弧内の時間帯に置き換え、違う季節なら括弧内を除く
+   （れすとはうす みんと: 冬期は11:00-15:30で判定） */
+const seasonalRangeMatch = text.match(/[（(](夏期|夏季|冬期|冬季)は?\s*(\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2})[）)]/);
+if (seasonalRangeMatch) {
+const inSeason = /夏/.test(seasonalRangeMatch[1] ?? "") ? isSummer : isWinter;
+if (!inSeason) {
+text = text.replace(seasonalRangeMatch[0], "");
+}
+else {
+const at = seasonalRangeMatch.index ?? 0;
+const before = text.slice(0, at);
+const rangesBefore = [...before.matchAll(RANGE_RE)];
+const lastRange = rangesBefore[rangesBefore.length - 1];
+text = lastRange
+? before.slice(0, lastRange.index) + (seasonalRangeMatch[2] ?? "") + text.slice(at + seasonalRangeMatch[0].length)
+: text.replace(seasonalRangeMatch[0], seasonalRangeMatch[2] ?? "");
+}
+}
 let seasonalEnd = null;
 const seasonalEndMatch = text.match(/[（(](夏期|夏季|冬期|冬季)は\s*(\d{1,2}):(\d{2})\s*まで[）)]/);
 if (seasonalEndMatch) {
@@ -500,7 +520,9 @@ const end = rawEnd <= start ? rawEnd + 1440 : rawEnd;
 if (end - start > 18 * 60)
 return UNKNOWN;
 const after = text.slice((m.index ?? 0) + m[0].length, (m.index ?? 0) + m[0].length + 2);
-if (after.startsWith("頃"))
+/* 当日確認済みの「14:00頃」はその日の終了時刻として判定する（もやいずキッチン）。
+   通常営業時間の「頃」は終了時刻が確定できないため従来どおり判定不可にする */
+if (after.startsWith("頃") && !isConfirmedNote)
 canJudgeFinished = false;
 ranges.push({ start, end });
 }
@@ -573,27 +595,14 @@ return { ...parsed, canJudgeBefore, canJudgeFinished };
 function resolveHours(hoursText, confirmedNote, categories, month, weekday) {
 const fromHp = hoursText ? parseHoursText(hoursText, month, weekday) : UNKNOWN;
 if (confirmedNote && /\d{1,2}:\d{2}/.test(normalize(confirmedNote))) {
-const fromNote = parseHoursText(confirmedNote, month, weekday);
+const fromNote = parseHoursText(confirmedNote, month, weekday, true);
 if (fromNote.ranges.length > 0 || fromNote.openEndedStart !== null) {
+/* 当日確認済みの時間帯がある店は、その時間帯だけで判定する。
+   「ランチ11:00-14:00（夜はお休み）」のように昼だけの確認なら、通常営業時間に
+   夜の時間帯があっても14:00以降は営業終了とし、通常時間や22時判定へ
+   フォールバックしない（島食堂マルゴー・一本松食堂）。
+   部分ラベルによる判定制限は、当日確認のない通常営業時間だけに適用する */
 let resolved = fromNote;
-if (fromNote.ranges.length <= 1) {
-resolved = applyPartialLabelLimits(resolved, confirmedNote, categories);
-if (resolved.canJudgeFinished && isPartialLabel(confirmedNote) && fromHp.ranges.length > 0 && fromNote.ranges.length > 0) {
-const noteEnd = Math.max(...fromNote.ranges.map((r) => r.end));
-const hpEnd = Math.max(...fromHp.ranges.map((r) => r.end));
-if (hpEnd > noteEnd)
-resolved = { ...resolved, canJudgeFinished: false };
-}
-if (!resolved.canJudgeBefore && fromHp.ranges.length > 0) {
-const noteStart = fromNote.ranges.length > 0
-? Math.min(...fromNote.ranges.map((r) => r.start))
-: fromNote.openEndedStart;
-const hpStart = Math.min(...fromHp.ranges.map((r) => r.start));
-if (noteStart !== null && hpStart >= noteStart) {
-resolved = { ...resolved, canJudgeBefore: true };
-}
-}
-}
 /* 当日メモが「20:00-」のように終了時刻不明でも、通常営業時間に
    その時間帯をカバーする終了時刻があればそちらで判定する。
    （例: がんばるじゃん メモ「Bar20:00-24:…判読不可」→ 通常 20:00~24:00 で24時まで営業中。
