@@ -281,7 +281,7 @@ header{position:static}
 const BOARD = {
 date: "2026-12-22",
 lastCheck: {checkedAt:"2026-12-21T22:57:00.000Z", confirmedCount:0, date:"2026-12-22", ok:false, slot:"morning", source:"none",
-summary:"朝の確認時点で、X @niijima_info には12/22分の飲食店案内も前日夕方の「明日のモーニング・ランチ情報」もまだ投稿されておらず、最新は12/21分の案内板でした。Instagramストーリーも12/21分までしかなく、12/22分の営業情報は読み取れませんでした。"},
+summary:"朝の確認時点で、X（ミラー経由）には12/22分の飲食店案内も前日夕方の「明日のモーニング・ランチ情報」もまだ投稿されておらず、最新は12/21分の案内板でした。Instagramストーリーも12/21分までしかなく読み取れなかったため、12/22分の営業情報は確認できていません。"},
 checksToday: [
 {slot:"morning", ok:false, source:"none"}
 ],
@@ -793,7 +793,7 @@ const p = date.split("-");
 return Number(p[1])+"月"+Number(p[2])+"日（"+WEEKDAYS[weekdayOf(date)]+"）";
 }
 function formatDateTimeJa(iso){
-return new Intl.DateTimeFormat("ja-JP",{timeZone:"Asia/Tokyo",month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"}).format(new Date(iso));
+return new Intl.DateTimeFormat("ja-JP",{timeZone:"Asia/Tokyo",month:"numeric",day:"numeric",hour:"2-digit",hourCycle:"h23",minute:"2-digit"}).format(new Date(iso));
 }
 function jstNowOf(nowMs){
 const parts = new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date(nowMs));
@@ -975,7 +975,7 @@ html += '<p class="check-main">'
 : "当日情報を確認できませんでした")
 + '<span class="slot-badge">'+esc(SLOT_LABEL[lc.slot]||lc.slot)+'の確認</span>'
 + '<span class="check-time">最終確認 '+esc(formatDateTimeJa(lc.checkedAt))+'</span></p>';
-if(!lc.ok) html += '<p class="check-summary" style="font-weight:700;color:var(--st-unknown)">表示はHPの定休日判定のみです（確認済みではありません）</p>';
+if(!lc.ok) html += '<p class="check-summary" style="font-weight:700;color:var(--st-unknown)">'+esc(SLOT_LABEL[lc.slot]||"当日")+'の確認に失敗したため、表示はHPの定休日判定のみです（確認済みではありません）</p>';
 }else{
 html += '<p class="check-main">当日確認はまだ行われていません（表示は定休日判定のみ）</p>';
 }
@@ -997,7 +997,7 @@ html += '<p class="stale">今日の確認はまだ反映されていません'
 $("checkBar").innerHTML = html;
 $("footerUpdated").textContent = "店舗情報: 新島村観光案内所HP"
 + (BOARD.shopsUpdatedAt ? "（"+formatDateTimeJa(BOARD.shopsUpdatedAt)+"取得）" : "")
-+ (lc ? "／当日情報の最終確認: "+formatDateTimeJa(lc.checkedAt)+(lc.ok ? "（"+(SOURCE_LABEL[lc.source]||lc.source)+" @niijima_info）" : "（確認できず。通常はX @niijima_info）") : "");
++ (lc ? "／当日情報の最終確認: "+formatDateTimeJa(lc.checkedAt)+(lc.ok ? "（"+(SOURCE_LABEL[lc.source]||lc.source)+" @niijima_info）" : "（"+(SLOT_LABEL[lc.slot]||"当日")+"の確認に失敗し、今日分は確認できていません。通常ソースはX @niijima_info）") : "");
 }
 
 function chipLabelHtml(full, short){
