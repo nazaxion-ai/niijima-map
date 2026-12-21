@@ -280,11 +280,12 @@ header{position:static}
 /* データ（朝・昼・夕の確認で差し替え）: conf=案内板確認（"!"始まり=休業）。圧縮表記: src数値=案内所/shop/数値/、addrは「新島村」省略、url"@"始まり=instagram.com/以降、tel4桁=04992-5-以降。PHOTOSはuploads/以降を","区切り（"|alt|WxH"省略可）。 */
 const BOARD = {
 date: "2026-12-21",
-lastCheck: {checkedAt:"2026-12-21T03:26:00.000Z", confirmedCount:19, date:"2026-12-21", ok:true, slot:"noon", source:"x",
-summary:"新島村観光案内所X（ミラー経由）の「本日の飲食店情報」12月21日（月）案内板2枚を読み取り、営業18店を確認しました。一本松食堂は「本日お休み」投稿があり休業として記録しました。定休日と案内板の食い違いはありませんでした。"},
+lastCheck: {checkedAt:"2026-12-21T07:59:58.548Z", confirmedCount:19, date:"2026-12-21", ok:true, slot:"evening", source:"x",
+summary:"X @niijima_info の12月21日（月）本日の飲食店情報の案内板2枚と、一本松食堂の本日休業告知を確認。営業18店・休業1店を記録し、定休日との食い違いはなかった。夕方の「明日のモーニング・ランチ情報」は明日分として除外した。"},
 checksToday: [
 {slot:"morning", ok:true, source:"x"},
-{slot:"noon", ok:true, source:"x"}
+{slot:"noon", ok:true, source:"x"},
+{slot:"evening", ok:true, source:"x"}
 ],
 shopsUpdatedAt: "2026-12-16T05:52:52.070Z",
 shops: [
@@ -346,7 +347,7 @@ shops: [
 {id:6,name:"梅与",addr:"本村1-7-11",cats:["lanch"],closed:"不定休",hours:"ランチ：11:30-13:30（L.O.13:00）／ディナー：18:30-21:00（L.O.20:00）原則予約制",tel:"0143",url:"https://niijima.or.jp/umeyo/",src:3054,lat:34.377274,lng:139.254956},
 {id:54,name:"池太商店",addr:"本村6-3-3",cats:["kusayashop"],closed:"日曜日",wd:[0],hours:"8:30〜19:00",tel:"TEL:04992-5-0118／FAX:04992-5-0388",url:"http://iketa.com/",src:3191,lat:34.374116,lng:139.254161},
 {id:50,name:"池村製菓",addr:"本村4-3-8",cats:["souvenirshop"],closed:"年中無休",wd:[],hours:"8:00-18:00",tel:"0918",url:"@ikemuraseika/?hl=ja",src:3235,lat:34.374021,lng:139.256056},
-{id:37,name:"焼き鳥 大三",addr:"本村5-3-1",cats:["dinner"],closed:"水曜日",wd:[3],hours:"17:30-22:00",tel:"0109",url:"@yakitori_daisan36niijima/",src:3023,lat:34.374021,lng:139.255853,conf:"夜 17:30-22:00"},
+{id:37,name:"焼き鳥 大三",addr:"本村5-3-1",cats:["dinner"],closed:"水曜日",wd:[3],hours:"17:30-22:00",tel:"0109",url:"@yakitori_daisan36niijima/",src:3023,lat:34.374021,lng:139.255853,conf:"夜 17:00-22:00"},
 {id:36,name:"焼肉 上々",addr:"本村6-4-16",cats:["dinner"],closed:"火曜日",wd:[2],hours:"17:00-21:30",tel:"04992-7-5315",url:"https://www.sagaramaru.com/yakinikujoujou",src:5609,lat:34.373232,lng:139.252872,conf:"夜 17:00-21:30"},
 {id:43,name:"紅谷",addr:"本村6-1-6",cats:["souvenirshop","shop"],closed:"水曜日",wd:[3],hours:"7:30〜19:30",tel:"TEL:04992-5-0055／FAX:04992-5-1588",url:"https://niijima-beniya.com/",src:3171,lat:34.375652,lng:139.25389},
 {id:55,name:"菊孫商店",addr:"本村3-1-2",cats:["kusayashop"],closed:"なし",wd:[],hours:"8:30〜18:30",tel:"TEL:0120-041-938／FAX:04992-5-0040",url:"https://www.rakuten.co.jp/kikumago/",src:3195,lat:34.377249,lng:139.257753},
