@@ -280,17 +280,18 @@ header{position:static}
 /* conf:!=休業 ?=要確認 ~=部分確認（他は通常判定+要確認）。src数値=案内所/shop/数値/、addr「新島村」省略、url@=instagram.com/以降、tel4桁=04992-5-以降。PHOTOSはuploads/以降","区切り */
 const BOARD = {
 date: "2026-12-24",
-lastCheck: {checkedAt:"2026-12-24T03:26:00.000Z",confirmedCount:17,date:"2026-12-24",ok:true,slot:"noon",source:"x",
-summary:"昼確認:「本日の飲食店情報」12月24日（木）案内板で営業17店を確認（朝確認の一本松食堂も保持）。PUBクロンボ・新島ストアは定休日と食い違うため要確認。"},
+lastCheck: {checkedAt:"2026-12-24T07:59:00.000Z",confirmedCount:17,date:"2026-12-24",ok:true,slot:"evening",source:"x",
+summary:"夕確認:12月24日（木）案内板2枚で営業掲載19店、17店を確認。PUBクロンボ・新島ストアは定休日と食い違うため要確認。"},
 checksToday: [
 {slot:"morning",ok:true,source:"x",checkedAt:"2026-12-23T22:57:58.900Z",confirmedCount:10,date:"2026-12-24"},
-{slot:"noon",ok:true,source:"x",checkedAt:"2026-12-24T03:26:00.000Z",confirmedCount:17,date:"2026-12-24"}
+{slot:"noon",ok:true,source:"x",checkedAt:"2026-12-24T03:26:00.000Z",confirmedCount:17,date:"2026-12-24"},
+{slot:"evening",ok:true,source:"x",checkedAt:"2026-12-24T07:59:00.000Z",confirmedCount:17,date:"2026-12-24"}
 ],
 shopsUpdatedAt: "2026-12-16T05:52:52.070Z",
 shops: [
 {id:20,name:"1992 by ニイジマサイダー",addr:"本村4-3−16",cats:["cafe","dinner"],closed:"平日",wd:[1,2,3,4,5],hours:"9:00-18:30",tel:"050-3551-1992",url:"@islandscider/",src:2992,lat:34.373691,lng:139.257531},
 {id:38,name:"BAR 桶庄",addr:"本村4-3-6",cats:["bar"],closed:"不定休",hours:"20:30-24:00（事前にお問い合わせください）",tel:"080-1269-9750",url:"@niijima.okeshou/",src:2942,lat:34.374352,lng:139.256225},
-{id:1,name:"CAFÉ BENI",addr:"東京都新島村本村6-1",cats:["morning","takeout","cafe"],closed:"水曜日",wd:[3],hours:"8:00-17:00",tel:"0055",url:"https://niijima-beniya.com/",src:2487,lat:34.375652,lng:139.25389,conf:"朝ごはん08:00-17:00／テイクアウト08:00-17:00／カフェ08:00-17:00"},
+{id:1,name:"CAFÉ BENI",addr:"東京都新島村本村6-1",cats:["morning","takeout","cafe"],closed:"水曜日",wd:[3],hours:"8:00-17:00",tel:"0055",url:"https://niijima-beniya.com/",src:2487,lat:34.375652,lng:139.25389,conf:"朝ごはん08:00-17:00／カフェ08:00-17:00"},
 {id:60,name:"ITOHYA",addr:"本村1-8-14",cats:["etcshop"],hours:"9:30~18:30",src:3230,lat:34.376971,lng:139.255783},
 {id:21,name:"MAYUKA",addr:"本村5-7-14",cats:["cafe"],closed:"月・火曜日",wd:[1,2],hours:"14:00-18:00",tel:"0538",src:2985,lat:34.370732,lng:139.254817},
 {id:49,name:"OIGIE Shop",addr:"本村1-7-6",cats:["souvenirshop"],closed:"不定休",hours:"10:00~17:00",url:"http://oigie-niijima.com/",src:3213,lat:34.377341,lng:139.255797},
