@@ -280,11 +280,12 @@ header{position:static}
 /* conf:!=休業 ?=要確認 ~=部分確認（他は通常判定+要確認）。src数値=案内所/shop/数値/、addr「新島村」省略、url@=instagram.com/以降、tel4桁=04992-5-以降。PHOTOSはuploads/以降","区切り */
 const BOARD = {
 date: "2026-12-25",
-lastCheck: {checkedAt:"2026-12-25T03:26:22.614Z",confirmedCount:23,date:"2026-12-25",ok:true,slot:"noon",source:"x",
-summary:"昼確認:12月25日23店を確認。"},
+lastCheck: {checkedAt:"2026-12-25T07:59:00.000Z",confirmedCount:23,date:"2026-12-25",ok:true,slot:"evening",source:"x",
+summary:"夕確認:12月25日23店を確認。"},
 checksToday: [
 {slot:"morning",ok:true,source:"x",checkedAt:"2026-12-24T22:57:42.000Z",confirmedCount:13,date:"2026-12-25"},
-{slot:"noon",ok:true,source:"x",checkedAt:"2026-12-25T03:26:22.614Z",confirmedCount:23,date:"2026-12-25"}
+{slot:"noon",ok:true,source:"x",checkedAt:"2026-12-25T03:26:22.614Z",confirmedCount:23,date:"2026-12-25"},
+{slot:"evening",ok:true,source:"x",checkedAt:"2026-12-25T07:59:00.000Z",confirmedCount:23,date:"2026-12-25"}
 ],
 shopsUpdatedAt: "2026-12-16T05:52:52.070Z",
 shops: [
@@ -400,8 +401,8 @@ return merged;
 
 function parseHoursText(rawText, month, weekday, isConfirmedNote) {
 let text = normalize(rawText);
-/* 参考表記（案内板表記等）は判定に使わない（みんとは冬期時間） */
-if (isConfirmedNote) text = text.replace(/[（(][^）)]*(?:通常|案内板表記)[^）)]*[）)]/g, "");
+/* 参考表記・唐揚げ販売時間は判定に使わない（もやいず14:00終了） */
+if (isConfirmedNote) text = text.replace(/[（(][^）)]*(?:通常|案内板表記)[^）)]*[）)]/g, "").replace(/(^|／)唐揚げ[^／]*/g, "");
 const morningOnly = isConfirmedNote && text.match(/([日月火水木金土])曜日は午前中のみ/);
 /* 曜日・季節別判定。夏期=7・8月、冬期=12〜2月（HPに区切りなし時）。平日祝日は平日区分 */
 const isSummer = month === 7 || month === 8;
