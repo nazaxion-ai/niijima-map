@@ -39,7 +39,6 @@ color-scheme:light dark;
 }
 }
 *{box-sizing:border-box}
-/* touch-actionは#map内だけ */
 html{-webkit-text-size-adjust:100%;overscroll-behavior-y:auto}
 body{touch-action:auto;overscroll-behavior-y:auto}
 body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;line-height:1.5;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
@@ -48,7 +47,6 @@ button{cursor:pointer;border:0;background:none}
 a{color:inherit}
 .wrap{max-width:64rem;margin:0 auto;padding:0 1rem}
 .display{font-family:var(--font-display)}
-
 header{position:sticky;top:0;z-index:40;background:var(--accent);color:var(--on-accent);box-shadow:0 2px 10px rgba(6,34,47,.25);padding-top:env(safe-area-inset-top,0px)}
 .header-in{padding-top:.75rem;padding-bottom:.75rem}
 .date-row{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
@@ -61,7 +59,6 @@ header{position:sticky;top:0;z-index:40;background:var(--accent);color:var(--on-
 .day-chip{border-radius:999px;padding:.3rem .95rem;font-size:.9rem;font-weight:700;background:rgba(255,255,255,.16);color:inherit}
 .day-chip[aria-pressed="true"]{background:#fff;color:#0b4f6c}
 input[type="date"]{border:0;border-radius:999px;background:#fff;color:#16323f;padding:.3rem .8rem;font-size:.9rem;font-weight:700}
-
 .card{margin-top:.8rem;border-radius:var(--radius);background:var(--surface);box-shadow:0 1px 4px rgba(6,34,47,.10)}
 .checkbar{padding:.8rem .9rem}
 .checkbar p{margin:0}
@@ -72,7 +69,6 @@ input[type="date"]{border:0;border-radius:999px;background:#fff;color:#16323f;pa
 .check-summary{margin-top:.35rem;font-size:.9rem}
 .stale{margin-top:.55rem;border:1.5px dashed var(--st-unknown);border-radius:10px;padding:.5rem .7rem;font-weight:700;font-size:.9rem}
 .stale .stale-sub{display:block;font-weight:400;font-size:.82rem;color:var(--dim)}
-
 .map-card{overflow:hidden}
 .map-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .6rem;padding:.5rem .8rem}
 .map-toolbar .map-title{font-size:.9rem;font-weight:700;color:var(--dim)}
@@ -98,7 +94,6 @@ input[type="date"]{border:0;border-radius:999px;background:#fff;color:#16323f;pa
 .legend .legend-dim{color:var(--dim)}
 .legend .dot{display:inline-block;width:10px;height:10px;border-radius:999px;border:1px solid #fff;box-shadow:0 0 2px rgba(6,34,47,.4)}
 .legend-note{flex-basis:100%;font-size:10.5px;font-weight:700;color:var(--st-unknown);line-height:1.35}
-
 .pin{position:absolute;width:0;height:0;padding:0;min-height:0}
 .pin-label{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:.25rem;max-width:11rem;padding:.12rem .55rem;box-shadow:0 1px 4px rgba(6,34,47,.35);background:rgba(255,255,255,.94);white-space:nowrap}
 .pin-label .pin-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--font-display);font-weight:700;font-size:11.5px;line-height:1.35;color:#16323f}
@@ -111,9 +106,7 @@ input[type="date"]{border:0;border-radius:999px;background:#fff;color:#16323f;pa
 .marker svg{flex:none}
 .kind-icons{display:inline-flex;flex:none;align-items:center;gap:1px}
 .kind-icons svg{flex:none}
-
 .map-unavailable{padding:2rem 1rem;text-align:center;color:var(--dim);font-weight:700}
-
 .detail{padding:1rem;border:2px solid var(--border);scroll-margin-top:12.5rem}
 .detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem}
 .detail-title{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
@@ -138,7 +131,6 @@ input[type="date"]{border:0;border-radius:999px;background:#fff;color:#16323f;pa
 .photo-grid a{display:block;border-radius:10px;overflow:hidden}
 .photo-grid img{display:block;width:88px;height:66px;object-fit:cover;background:var(--surface-alt)}
 .photo-credit{margin-top:.35rem;font-size:.76rem;color:var(--dim)}
-
 .filters{padding:.8rem .9rem}
 .search-row{display:flex;gap:.4rem}
 .search{flex:1;min-width:0;width:100%;border:1px solid var(--border);border-radius:999px;background:var(--surface-alt);padding:.5rem 1rem;color:var(--text)}
@@ -157,7 +149,6 @@ input[type="date"]{border:0;border-radius:999px;background:#fff;color:#16323f;pa
 .filter-chip.kind-shop[aria-pressed="true"]{background:var(--kind-shop-strong);color:#fff}
 .filter-chip.all-shops{border:1.5px dashed var(--accent);background:transparent;color:var(--accent)}
 .filter-chip.all-shops[aria-pressed="true"]{border-style:solid;background:var(--accent);color:var(--on-accent)}
-
 .list-section{margin-top:.9rem}
 .list-section h2{margin:0;padding:0 .25rem;font-family:var(--font-display);font-size:1rem;font-weight:700}
 .shop-list{list-style:none;margin:.55rem 0 0;padding:0;display:grid;gap:.55rem}
@@ -173,7 +164,6 @@ input[type="date"]{border:0;border-radius:999px;background:#fff;color:#16323f;pa
 .empty{margin-top:.55rem;border-radius:var(--radius);background:var(--surface);padding:1rem;text-align:center;color:var(--dim);box-shadow:0 1px 4px rgba(6,34,47,.10)}
 footer{margin-top:2rem;padding-bottom:2.5rem;text-align:center;font-size:.78rem;color:var(--dim)}
 footer p{margin:.35rem 0}
-
 @media (max-width:640px){
 .wrap{padding:0 .6rem}
 header{position:static}
@@ -228,10 +218,8 @@ header{position:static}
 <div class="chip-row" id="dayChips"></div>
 </div>
 </header>
-
 <main class="wrap">
 <section class="card checkbar" aria-label="当日営業確認の状況" id="checkBar"></section>
-
 <section class="card filters" aria-label="絞り込み">
 <div class="search-row">
 <input type="search" class="search" id="search" aria-label="店名・住所で検索" placeholder="店名・住所で検索" />
@@ -242,7 +230,6 @@ header{position:static}
 <div class="filter-row" role="group" aria-label="営業状況で絞り込み" id="statusFilters"></div>
 <div class="filter-row" id="categoryFilters"></div>
 </section>
-
 <section class="card map-card" aria-label="地図">
 <div class="map-toolbar">
 <span class="map-title">地図（日本語）</span>
@@ -253,14 +240,11 @@ header{position:static}
 <div id="mapUnavailable" class="map-unavailable" role="status" hidden>地図タイルを読み込めませんでした。通信環境をご確認のうえ、ページを再読み込みしてください。店舗一覧から営業状況は確認できます。</div>
 <div class="legend-wrap" id="mapLegend"></div>
 </section>
-
 <section class="card detail" id="detail" hidden></section>
-
 <section class="list-section" aria-label="店舗一覧">
 <h2 id="listTitle"></h2>
 <div id="listBody"></div>
 </section>
-
 <footer>
 <p>出典:
 <a href="https://niijima-info.jp/restaurant/" target="_blank" rel="noopener">新島村観光案内所HP 食事</a>・
@@ -272,57 +256,56 @@ header{position:static}
 <p id="footerUpdated"></p>
 </footer>
 </main>
-
 <script>
 "use strict";
-
 /* conf:!=休業 ?=要確認 ~=部分確認（他は通常判定+要確認）。src数値=案内所/shop/数値/、addr「新島村」省略、url@=instagram.com/以降、tel4桁=04992-5-以降。PHOTOSはuploads/以降","区切り */
 const BOARD = {
 date: "2026-12-28",
-lastCheck: {checkedAt:"2026-12-27T22:58:00.000Z",confirmedCount:10,date:"2026-12-28",ok:true,slot:"morning",source:"x",
-summary:"Xミラーで12/27夕方投稿「明日のモーニング・ランチ・テイクアウト情報」の12月28日（月）案内板を確認し、営業10店を記録。どさん子新島店の終了時刻はピンで一部隠れていたため補わずに記録。"},
+lastCheck: {checkedAt:"2026-12-28T03:26:49.544Z",confirmedCount:16,date:"2026-12-28",ok:true,slot:"noon",source:"x",
+summary:"新島村観光案内所X（ミラー経由）の「本日の飲食店情報」投稿で、12月28日（月）の営業案内板2枚を読み取り17店を記録しました。クロベェスタンドは定休日（平日）と案内板の営業表示が食い違うため要確認（conflict）としています。"},
 checksToday: [
-{slot:"morning",ok:true,source:"x",checkedAt:"2026-12-27T22:58:00.000Z",confirmedCount:10,date:"2026-12-28"}
+{slot:"morning",ok:true,source:"x",checkedAt:"2026-12-27T22:58:12.365Z",confirmedCount:10,date:"2026-12-28"},
+{slot:"noon",ok:true,source:"x",checkedAt:"2026-12-28T03:26:49.544Z",confirmedCount:16,date:"2026-12-28"}
 ],
 shopsUpdatedAt: "2026-12-16T05:52:52.070Z",
 shops: [
 {id:20,name:"1992 by ニイジマサイダー",addr:"本村4-3−16",cats:["cafe","dinner"],closed:"平日",wd:[1,2,3,4,5],hours:"9:00-18:30",tel:"050-3551-1992",url:"@islandscider/",src:2992,lat:34.373691,lng:139.257531},
 {id:38,name:"BAR 桶庄",addr:"本村4-3-6",cats:["bar"],closed:"不定休",hours:"20:30-24:00（事前にお問い合わせください）",tel:"080-1269-9750",url:"@niijima.okeshou/",src:2942,lat:34.374352,lng:139.256225},
-{id:1,name:"CAFÉ BENI",addr:"東京都新島村本村6-1",cats:["morning","takeout","cafe"],closed:"水曜日",wd:[3],hours:"8:00-17:00",tel:"0055",url:"https://niijima-beniya.com/",src:2487,lat:34.375652,lng:139.25389,conf:"朝ごはん 8:00-17:00／テイクアウト 8:00-17:00"},
+{id:1,name:"CAFÉ BENI",addr:"東京都新島村本村6-1",cats:["morning","takeout","cafe"],closed:"水曜日",wd:[3],hours:"8:00-17:00",tel:"0055",url:"https://niijima-beniya.com/",src:2487,lat:34.375652,lng:139.25389,conf:"朝ごはん08:00-17:00／カフェ08:00-17:00"},
 {id:60,name:"ITOHYA",addr:"本村1-8-14",cats:["etcshop"],hours:"9:30~18:30",src:3230,lat:34.376971,lng:139.255783},
 {id:21,name:"MAYUKA",addr:"本村5-7-14",cats:["cafe"],closed:"月・火曜日",wd:[1,2],hours:"14:00-18:00",tel:"0538",src:2985,lat:34.370732,lng:139.254817},
 {id:49,name:"OIGIE Shop",addr:"本村1-7-6",cats:["souvenirshop"],closed:"不定休",hours:"10:00~17:00",url:"http://oigie-niijima.com/",src:3213,lat:34.377341,lng:139.255797},
 {id:4,name:"POOL",addr:"本村2-9-23",cats:["lanch","cafe"],closed:"木・金",wd:[4,5],hours:"10:00-15:30(l.o.15:00)",tel:"0048",url:"@pool_island_cafe/",src:2998,lat:34.381721,lng:139.255844},
-{id:39,name:"PUB クロンボ",addr:"本村1-13-11",cats:["bar"],closed:"木曜日",wd:[4],hours:"20:00-25:00",tel:"1626",url:"@niijima_kuronbo/",src:2939,lat:34.376671,lng:139.254593},
+{id:39,name:"PUB クロンボ",addr:"本村1-13-11",cats:["bar"],closed:"木曜日",wd:[4],hours:"20:00-25:00",tel:"1626",url:"@niijima_kuronbo/",src:2939,lat:34.376671,lng:139.254593,conf:"夜20:00-01:00"},
 {id:29,name:"STEAK HOUSE 白砂",addr:"本村6-2-15",cats:["dinner"],closed:"GW・お盆・毎週土日のみ営業",wd:[1,2,3,4,5],hours:"18：00-21：00（L.O.21:00）",tel:"1331",src:3038,lat:34.375463,lng:139.253786},
 {id:61,name:"Sol",addr:"本村6-1-2",cats:["etcshop"],closed:"木曜日",wd:[4],hours:"9:00~18:00（変更・在庫・レンタル状況はInstagramで発信）",tel:"Instagramよりお電話お願いします",url:"@niijima_in_the_sea/",src:5234,lat:34.375646,lng:139.254739},
 {id:28,name:"arato_Cafe_Bar",addr:"本村4-2−11",cats:["dinner"],closed:"日・月・祝",wd:[0,1],hours:"18:00-22:00（L.O. フード:21:00,ドリンク:21:30）",tel:"0120",url:"@arato_cafe_bar/",src:3046,lat:34.373971,lng:139.257931},
 {id:3,name:"NiiF",addr:"字黒根 船客待合所2階",cats:["lanch","takeout","cafe"],closed:"火・水・木",wd:[2,3,4],hours:"10:30-14:30",url:"@niif_niijima/",src:6306,lat:34.367327,lng:139.244393,susp:true},
-{id:13,name:"あったか弁当 勝右エ門（カチー）",addr:"本村5-1-13",cats:["takeout"],closed:"日曜 午後",wd:[],pmClosed:[0],hours:"10:00-18:00",tel:"0520",src:2962,lat:34.375085,lng:139.254778,conf:"テイクアウト 10:00-18:00"},
+{id:13,name:"あったか弁当 勝右エ門（カチー）",addr:"本村5-1-13",cats:["takeout"],closed:"日曜 午後",wd:[],pmClosed:[0],hours:"10:00-18:00",tel:"0520",src:2962,lat:34.375085,lng:139.254778,conf:"テイクアウト10:00-18:00"},
 {id:41,name:"いさば家",addr:"黒根2-1 船客待合所内",cats:["souvenirshop","shop"],closed:"なし",wd:[],hours:"8:30~16:00(季節によって変動)",tel:"2320",src:3201,lat:34.367327,lng:139.244393},
-{id:2,name:"かじやベーカリー",addr:"本村1-8-6",cats:["morning","takeout"],closed:"火（8月は無休）",wd:[2],openMonths:[8],hours:"7:00-18:30",tel:"0179",url:"@kajiyabakery/",src:2971,lat:34.376757,lng:139.255303,conf:"朝ごはん 7:00-18:30／テイクアウト 7:00-18:30"},
+{id:2,name:"かじやベーカリー",addr:"本村1-8-6",cats:["morning","takeout"],closed:"火（8月は無休）",wd:[2],openMonths:[8],hours:"7:00-18:30",tel:"0179",url:"@kajiyabakery/",src:2971,lat:34.376757,lng:139.255303,conf:"朝ごはん07:00-18:30／テイクアウト07:00-18:30"},
 {id:56,name:"くさやの里",addr:"川原403",cats:["kusayashop"],closed:"土・日・祝",wd:[0,6],hours:"8:30~17:00(見学可能な曜日と時間も同様)（魚が無い日は見学不可）",tel:"1333",url:"https://niijimakusaya.com/",src:4258,lat:34.369257,lng:139.262744},
 {id:32,name:"とりてつ",addr:"本村9",cats:["dinner"],closed:"月曜日",wd:[1],hours:"17:00-22:00",url:"@niijima.toritetsu/",src:3034,lat:34.37561,lng:139.253124},
-{id:10,name:"どさん子 新島店",addr:"本村6-2-14",cats:["lanch","dinner"],closed:"水曜日（時期によって水・木定休）",wd:[3],hours:"ランチ：11:00-14:00（L.O.13:30）／ディナー：18:00-21:00（L.O.20:00）",tel:"0823",src:3070,lat:34.375585,lng:139.253592,conf:"ランチ 11:00-（終了時刻はピンで一部隠れ14:0xと読めるのみ）"},
-{id:11,name:"みかさ",addr:"本村6-4-4",cats:["lanch","takeout"],closed:"木・日(変動あり)",wd:[0,4],hours:"10:00-13:30（売り切れ次第終了）",tel:"080-1390-7043／090-5827-3408",url:"@mikasa_niijima/",src:3056,lat:34.374043,lng:139.253761,conf:"ランチ 10:00-13:30／テイクアウト 10:00-13:30（売り切れ次第終了）"},
+{id:10,name:"どさん子 新島店",addr:"本村6-2-14",cats:["lanch","dinner"],closed:"水曜日（時期によって水・木定休）",wd:[3],hours:"ランチ：11:00-14:00（L.O.13:30）／ディナー：18:00-21:00（L.O.20:00）",tel:"0823",src:3070,lat:34.375585,lng:139.253592,conf:"ランチ11:00-／夜18:00-21:00（ランチ終了時刻はピンの陰で読めず）"},
+{id:11,name:"みかさ",addr:"本村6-4-4",cats:["lanch","takeout"],closed:"木・日(変動あり)",wd:[0,4],hours:"10:00-13:30（売り切れ次第終了）",tel:"080-1390-7043／090-5827-3408",url:"@mikasa_niijima/",src:3056,lat:34.374043,lng:139.253761,conf:"ランチ10:00-13:30／テイクアウト10:00-13:30"},
 {id:19,name:"もやいずキッチン",addr:"本村5-6-5",cats:["takeout"],closed:"日・月（不定休あり）",wd:[0,1],hours:"10:30-売り切れ次第終了",tel:"1486",url:"https://sentakuya-m.com/",src:2953,lat:34.372946,lng:139.254053},
 {id:48,name:"よこた商店",addr:"本村1-8-12",cats:["etcshop","shop"],closed:"不定休",hours:"船の着発時間はタクシー対応によりお店を閉めているときがあります。",tel:"0375",src:3215,lat:34.377096,lng:139.255275},
 {id:27,name:"れすとはうす みんと",addr:"瀬戸山120 新島親水公園",cats:["lanch","cafe"],closed:"不定休",hours:"11:00-16:00（L.O.15:30）／冬期は11:00~15:30（L.O.15:00）パーティー予約のみ",tel:"1772",url:"@niijima_rest8/",src:2520,lat:34.362797,lng:139.254628},
 {id:22,name:"エトセトラ",addr:"本村1-9-6",cats:["cafe","bar"],closed:"営業情報をInstagramストーリズにて毎朝告知",hours:"カフェ10:00-16:00（L.O.15:30）／バー20:00-24:00（L.O.23:00）",tel:"04992-7-5176",url:"@niijima.etcetera/",src:2988,lat:34.376838,lng:139.253812},
 {id:42,name:"カネモ商店",addr:"本村1-5-6",cats:["shop"],closed:"木曜日",wd:[4],hours:"8:00～20:00",tel:"0041",src:3226,lat:34.376782,lng:139.25355},
-{id:23,name:"カラオケBAR がんばるじゃん",addr:"本村1-9-4",cats:["cafe","bar"],closed:"火",wd:[2],hours:"平日 20:00~24:00／土・日・祝日 13:00～17:00、20:00～24:00",tel:"04992-7-5539",url:"@niijima.ganbarujyan_2025/",src:5694,lat:34.376848,lng:139.254241},
-{id:24,name:"クロベェスタンド",addr:"本村6-2-14",cats:["cafe"],closed:"平日（GW・夏期は毎日営業）",wd:[1,2,3,4,5],openMonths:[7,8],hours:"11:00-14:00（L.O.13:30）／18:00-21:00 L.O.20:00",tel:"0823",url:"@kurobei_stand/",src:2982,lat:34.375585,lng:139.253592},
+{id:23,name:"カラオケBAR がんばるじゃん",addr:"本村1-9-4",cats:["cafe","bar"],closed:"火",wd:[2],hours:"平日 20:00~24:00／土・日・祝日 13:00～17:00、20:00～24:00",tel:"04992-7-5539",url:"@niijima.ganbarujyan_2025/",src:5694,lat:34.376848,lng:139.254241,conf:"夜20:00-24:00"},
+{id:24,name:"クロベェスタンド",addr:"本村6-2-14",cats:["cafe"],closed:"平日（GW・夏期は毎日営業）",wd:[1,2,3,4,5],openMonths:[7,8],hours:"11:00-14:00（L.O.13:30）／18:00-21:00 L.O.20:00",tel:"0823",url:"@kurobei_stand/",src:2982,lat:34.375585,lng:139.253592,conf:"?カフェ11:00-14:00／夜18:00-21:00 定休日（平日）と案内板が食い違うため要確認"},
 {id:30,name:"サンシャイン",addr:"本村6-1",cats:["dinner"],closed:"日・月",wd:[0,1],hours:"18:00-22:00（フードL.O.21:00）",tel:"080-3713-4157",url:"@niijima_sunshine/",src:3011,lat:34.375227,lng:139.254564},
 {id:64,name:"ザ★ナギサ",addr:"東京都新島村本村1-9-5",cats:["dinner"],closed:"火曜日・第2・4月曜日",wd:[2],nth:[{weekday:1,weeks:[2,4]}],hours:"16:00〜21:00（L.O.）22:00閉店",tel:"04992-7-5212",url:"@_u/thenagisa2026",src:"https://www.instagram.com/_u/thenagisa2026",lat:34.376974,lng:139.253906,manual:true},
-{id:15,name:"ダイエイ",addr:"若郷7-2",cats:["takeout","shop"],closed:"なし",wd:[],hours:"8:30-19:00",tel:"0716",url:"@daieiwakago/",src:2958,lat:34.419932,lng:139.281707,conf:"テイクアウト 8:30-19:00"},
+{id:15,name:"ダイエイ",addr:"若郷7-2",cats:["takeout","shop"],closed:"なし",wd:[],hours:"8:30-19:00",tel:"0716",url:"@daieiwakago/",src:2958,lat:34.419932,lng:139.281707,conf:"テイクアウト08:30-19:00"},
 {id:59,name:"ドラッグまえだ",addr:"本村4-3-10",cats:["pharmacy"],closed:"火曜日",wd:[2],hours:"10:00~13:00、15:00~18:00",tel:"0058",src:3233,lat:34.373827,lng:139.256339},
-{id:34,name:"ニュープラザ",addr:"本村4-5-10",cats:["dinner"],closed:"木曜日",wd:[4],hours:"17:00-22:00",tel:"0005",url:"@niijima_newplaza/",src:3004,lat:34.372804,lng:139.257508},
+{id:34,name:"ニュープラザ",addr:"本村4-5-10",cats:["dinner"],closed:"木曜日",wd:[4],hours:"17:00-22:00",tel:"0005",url:"@niijima_newplaza/",src:3004,lat:34.372804,lng:139.257508,conf:"夜17:00-22:00"},
 {id:26,name:"バグース",addr:"船客待合所駐車場",cats:["cafe"],closed:"雨・台風の荒天時",hours:"9:00-17:00(夏季のみ営業)",tel:"090-5569-0825",src:2932,lat:34.367327,lng:139.244393},
 {id:63,name:"プラザ",addr:"本村4-5-10　1F",cats:["etcshop"],closed:"火曜日・年始",wd:[2],hours:"9:00~17:00(夏期は18:00まで)",tel:"1066",src:4255,lat:34.372804,lng:139.257508},
-{id:17,name:"マルマン",addr:"本村5-5-10",cats:["supermarket","takeout"],closed:"日曜日　(年末・夏休みは営業）",wd:[0],hours:"9:00〜19:00",tel:"0222",src:3166,lat:34.373343,lng:139.254142,conf:"テイクアウト 9:00-19:00"},
+{id:17,name:"マルマン",addr:"本村5-5-10",cats:["supermarket","takeout"],closed:"日曜日　(年末・夏休みは営業）",wd:[0],hours:"9:00〜19:00",tel:"0222",src:3166,lat:34.373343,lng:139.254142,conf:"テイクアウト09:00-19:00"},
 {id:52,name:"モヤイ物語",addr:"〒100-0402 東京都新島村本村3-8-8",cats:["souvenirshop"],src:3959,lat:34.373946,lng:139.258378},
-{id:5,name:"一本松食堂",addr:"川原204",cats:["lanch","takeout","dinner"],closed:"不定休",hours:"ランチ：11:30-13:30（L.O.13:30）／ディナー：17:30-20:00（L.O.20:00）／お弁当は要予約",tel:"1808",url:"@niijima.ipponmatsu/",src:3074,lat:34.370834,lng:139.266441,conf:"ランチ 11:30-13:30"},
-{id:18,name:"三佳商店",addr:"本村6-1-4",cats:["takeout","shop"],closed:"水曜日",wd:[3],hours:"8:00-19:00",tel:"0122",src:2948,lat:34.375543,lng:139.254364,conf:"テイクアウト 8:00-19:00"},
+{id:5,name:"一本松食堂",addr:"川原204",cats:["lanch","takeout","dinner"],closed:"不定休",hours:"ランチ：11:30-13:30（L.O.13:30）／ディナー：17:30-20:00（L.O.20:00）／お弁当は要予約",tel:"1808",url:"@niijima.ipponmatsu/",src:3074,lat:34.370834,lng:139.266441,conf:"ランチ11:30-13:30／夜17:30-20:00"},
+{id:18,name:"三佳商店",addr:"本村6-1-4",cats:["takeout","shop"],closed:"水曜日",wd:[3],hours:"8:00-19:00",tel:"0122",src:2948,lat:34.375543,lng:139.254364,conf:"テイクアウト08:00-19:00"},
 {id:57,name:"丸五商店",addr:"本村2-2-9",cats:["kusayashop"],closed:"日曜日",wd:[0],hours:"8:30〜18:00",tel:"TEL:04992-5-0139／FAX:04992-5-1346",src:3189,lat:34.378096,lng:139.256181},
 {id:35,name:"二宮",addr:"本村3-3-11",cats:["dinner"],closed:"不定休",hours:"完全予約制（お問合せください）",tel:"0780",url:"@futamiya_niijima/",src:3018,lat:34.376088,lng:139.258222},
 {id:14,name:"健寿司",addr:"本村6-5-1",cats:["takeout"],closed:"不定休",tel:"1047",src:2950,lat:34.372268,lng:139.253708},
@@ -333,9 +316,9 @@ shops: [
 {id:40,name:"大使館倶楽部",addr:"本村4-1-15",cats:["bar"],closed:"日曜・月曜",wd:[0,1],hours:"20:00-24:00（ドリンクL.O.23:30）",tel:"1019",src:2936,lat:34.375324,lng:139.25645},
 {id:46,name:"宮川商店",addr:"本村1-8-8",cats:["shop"],closed:"木曜日",wd:[4],hours:"9:00~18:30",tel:"TEL:04992-5-0123／FAX:04992-5-0123",src:3224,lat:34.376793,lng:139.254828},
 {id:47,name:"山文商店",addr:"本村6-10-12",cats:["souvenirshop","fishing","shop"],tel:"0576",src:3167,lat:34.376041,lng:139.253342},
-{id:31,name:"島酒場 一",addr:"本村6-4-16",cats:["dinner"],closed:"日曜日",wd:[0],hours:"17:00-21:45",tel:"04992-7-5316",url:"https://www.sagaramaru.com/shimasakabaichi",src:5610,lat:34.373232,lng:139.252872},
+{id:31,name:"島酒場 一",addr:"本村6-4-16",cats:["dinner"],closed:"日曜日",wd:[0],hours:"17:00-21:45",tel:"04992-7-5316",url:"https://www.sagaramaru.com/shimasakabaichi",src:5610,lat:34.373232,lng:139.252872,conf:"夜17:00-21:45"},
 {id:9,name:"島食堂マルゴー",addr:"本村6-10-2",cats:["lanch","dinner"],closed:"月・火曜日(7.8.9月は無休)",wd:[1,2],openMonths:[7,8,9],hours:"モーニング：7:00- 9:00（L.O.8:30）モーニングは主にGWに営業／ランチ：11:00-14:00（L.O.13:30）／ディナー：17:30-20:30（L.O.20:00）",tel:"04992-7-5180",url:"@0505marugo/",src:3079,lat:34.375728,lng:139.253407},
-{id:16,name:"新島ストア",addr:"本村5-7-12",cats:["supermarket","takeout"],closed:"木曜日",wd:[4],hours:"9:00〜19:00",tel:"TEL:04992-5-1068／FAX:04992-5-1366",src:3165,lat:34.370393,lng:139.255542,conf:"テイクアウト 9:00-19:00"},
+{id:16,name:"新島ストア",addr:"本村5-7-12",cats:["supermarket","takeout"],closed:"木曜日",wd:[4],hours:"9:00〜19:00",tel:"TEL:04992-5-1068／FAX:04992-5-1366",src:3165,lat:34.370393,lng:139.255542,conf:"テイクアウト09:00-（終了時刻はピンの陰で読めず）"},
 {id:25,name:"新島村農業協同組合",addr:"本村1-5-9",cats:["cafe","shop"],closed:"土曜日",wd:[6],hours:"8:30-17:00",tel:"0046",url:"https://niijima-noukyo.or.jp/",src:2975,lat:34.376582,lng:139.253419},
 {id:51,name:"新島空港売店",addr:"字川原飛行場",cats:["souvenirshop"],closed:"元旦",wd:[],mdClosed:["01-01"],hours:"8:30〜12:00／13:30〜16:30",tel:"0842",url:"@niinen1987/",src:3205,lat:34.370404,lng:139.269456},
 {id:33,name:"日本橋",addr:"本村1-3-6",cats:["dinner"],closed:"水曜日",wd:[3],hours:"17:00-22:00",tel:"1890",src:3015,lat:34.376052,lng:139.254122},
@@ -344,25 +327,22 @@ shops: [
 {id:6,name:"梅与",addr:"本村1-7-11",cats:["lanch"],closed:"不定休",hours:"ランチ：11:30-13:30（L.O.13:00）／ディナー：18:30-21:00（L.O.20:00）原則予約制",tel:"0143",url:"https://niijima.or.jp/umeyo/",src:3054,lat:34.377274,lng:139.254956},
 {id:54,name:"池太商店",addr:"本村6-3-3",cats:["kusayashop"],closed:"日曜日",wd:[0],hours:"8:30〜19:00",tel:"TEL:04992-5-0118／FAX:04992-5-0388",url:"http://iketa.com/",src:3191,lat:34.374116,lng:139.254161},
 {id:50,name:"池村製菓",addr:"本村4-3-8",cats:["souvenirshop"],closed:"年中無休",wd:[],hours:"8:00-18:00",tel:"0918",url:"@ikemuraseika/?hl=ja",src:3235,lat:34.374021,lng:139.256056},
-{id:37,name:"焼き鳥 大三",addr:"本村5-3-1",cats:["dinner"],closed:"水曜日",wd:[3],hours:"17:30-22:00",tel:"0109",url:"@yakitori_daisan36niijima/",src:3023,lat:34.374021,lng:139.255853},
-{id:36,name:"焼肉 上々",addr:"本村6-4-16",cats:["dinner"],closed:"火曜日",wd:[2],hours:"17:00-21:30",tel:"04992-7-5315",url:"https://www.sagaramaru.com/yakinikujoujou",src:5609,lat:34.373232,lng:139.252872},
+{id:37,name:"焼き鳥 大三",addr:"本村5-3-1",cats:["dinner"],closed:"水曜日",wd:[3],hours:"17:30-22:00",tel:"0109",url:"@yakitori_daisan36niijima/",src:3023,lat:34.374021,lng:139.255853,conf:"夜17:30-22:00"},
+{id:36,name:"焼肉 上々",addr:"本村6-4-16",cats:["dinner"],closed:"火曜日",wd:[2],hours:"17:00-21:30",tel:"04992-7-5315",url:"https://www.sagaramaru.com/yakinikujoujou",src:5609,lat:34.373232,lng:139.252872,conf:"夜17:00-21:30"},
 {id:43,name:"紅谷",addr:"本村6-1-6",cats:["souvenirshop","shop"],closed:"水曜日",wd:[3],hours:"7:30〜19:30",tel:"TEL:04992-5-0055／FAX:04992-5-1588",url:"https://niijima-beniya.com/",src:3171,lat:34.375652,lng:139.25389},
 {id:55,name:"菊孫商店",addr:"本村3-1-2",cats:["kusayashop"],closed:"なし",wd:[],hours:"8:30〜18:30",tel:"TEL:0120-041-938／FAX:04992-5-0040",url:"https://www.rakuten.co.jp/kikumago/",src:3195,lat:34.377249,lng:139.257753},
 {id:62,name:"酒屋の宮原",addr:"本村1-1-5",cats:["etcshop"],closed:"日曜日",wd:[0],hours:"10:00～19:00",tel:"0016",url:"@sakaya.miyahara",src:3182,lat:34.376504,lng:139.257381}
 ]
 };
 for(const c of BOARD.checksToday)if(c.checkedAt>(BOARD.lastCheck||{}).checkedAt)BOARD.lastCheck={...BOARD.lastCheck,...c};
-
 const PHOTOS={20:"2025/01/01-55.jpg,2025/01/02-50.jpg,2025/01/03-34.jpg",38:"2025/01/okesho01-1.jpg,2025/01/02-12.jpg",1:"2025/01/IMG_6117-1040x650.jpg,2025/01/IMG_6322-1040x650.jpg,2025/01/IMG_6368-1040x650.jpg,2025/01/IMG_6507-1040x650.jpg,2025/01/IMG_6290-1040x650.jpg,2025/01/IMG_6036-1040x650.jpg",60:"2025/01/02-92.jpg,2025/01/01-99.jpg,2025/01/03-69.jpg",21:"2025/01/01-53.jpg,2025/01/02-49.jpg",49:"2025/01/01-98.jpg,2025/01/02-88.jpg,2025/01/03-66.jpg,2025/01/04-36.jpg",4:"2025/01/01-56.jpg,2025/01/02-51.jpg,2025/01/06-23.jpg,2025/01/07-13.jpg,2025/01/03-35.jpg,2025/01/04-18.jpg",39:"2025/01/01-43.jpg,2025/01/02-40.jpg",29:"2025/01/01-64.jpg,2025/01/04-22.jpg,2025/01/02-59.jpg,2025/01/03-42.jpg,2025/01/05-15.jpg,2025/01/06-8.jpg",61:"2025/07/3e393c6d05979172d4968fd973af982b-1040x650.jpg,2025/07/533087663_768155989033693_2721677390192317101_n-1040x650.jpg,2025/07/529016898_1286246283148898_2933521546608321851_n-1040x650.jpg,2025/07/530805990_1298921798611723_8814304523056784276_n-1040x650.jpg,2025/07/4680251653583e2534c32b5886268737-1040x650.jpg",28:"2025/01/01-65.jpg,2025/01/02-60.jpg,2025/01/04-23.jpg,2025/01/05-16.jpg,2025/01/06-9.jpg,2025/01/07-5.jpg",3:"2026/04/niif-1040x650.jpg|【休業中】NiiF,2026/04/60c010684bbd23aeef6fdccf856766ba-1040x650.jpg|【休業中】NiiF,2026/04/9f9bc12294458c90da08ea3d1a39518f-1040x650.jpg|【休業中】NiiF,2026/04/00abbcea12740e5cc9085d4a68bf0d5d-1040x650.jpg|【休業中】NiiF,2026/04/17c94090a58350162de601b1cb831930-1040x650.jpg|【休業中】NiiF",13:"2025/01/07-12.jpg,2025/01/08-6.jpg,2025/01/09-1.jpg,2025/01/01-49.jpg,2025/01/02-45.jpg,2025/01/03-30-466x650.jpg|あったか弁当 勝右エ門メニュー日本語01|466x650",41:"2025/01/01-79.jpg,2025/01/02-74.jpg,2025/01/03-55.jpg,2025/01/935eaf19b95d155ffaa100318529cde3-1-1040x650.jpg,2025/01/64e53646ac13ded80e792e7201c872ee-1040x650.jpg,2025/01/fcfa262407a3118f4dc07f95ed40b0f1-1040x650.jpg",2:"2025/01/01-50.jpg,2025/01/02-46.jpg,2025/01/03-31.jpg",56:"2025/03/e76f7194d7c93d2fde7e0fdeee954964-1040x650.jpg",32:"2025/01/01-63.jpg,2025/01/02-58.jpg,2025/01/03-41.jpg",10:"2025/01/01-69.jpg,2025/01/02-64.jpg,2025/01/03-47.jpg",11:"2025/01/S_mikasa_n-960x650.jpg||600x407,2025/01/S_mikasa_n2-960x650.jpg||600x407,2025/01/01-66.jpg,2025/01/03-44.jpg,2025/01/S__172081-1040x650.jpg,2025/01/05-36.jpg",19:"2025/01/01-48.jpg,2025/01/02-43.jpg",48:"2025/01/01-82.jpg,2025/01/02-77.jpg,2025/01/03-58.jpg",27:"2025/01/resthouse02.jpg,2025/01/resthouse.jpg,2025/01/115-1-1040x650.jpg,2025/01/05-11.jpg,2025/01/39-1040x650.jpg",22:"2025/01/01-54.jpg,2025/01/05-1.jpg,2025/01/03-33.jpg,2025/01/02-4.jpg",42:"2025/01/02-90.jpg,2025/01/01-84.jpg",23:"2025/12/10-1040x650.jpg,2025/12/3E14C67E-6FC9-43E4-A9DB-0B84123EC20D-1040x650.jpg",24:"2025/01/01-52.jpg,2025/01/02-48.jpg",30:"2025/01/4595299c211d2757805b30e812153cd0-1040x650.jpg,2025/01/02-53.jpg,2025/01/03-37.jpg,2025/01/04-58.jpg",15:"2025/01/21-1-1040x650.jpg,2025/01/02-44.jpg,2025/01/03-29.jpg,2025/01/04-14.jpg",59:"2025/01/01-87.jpg",34:"2025/01/01-57.jpg,2025/01/02-52.jpg,2025/01/03-36.jpg,2025/01/04-19.jpg,2025/01/05-13.jpg,2025/01/06-7.jpg",26:"2025/01/01-41.jpg,2025/01/02-38.jpg,2025/01/03-27.jpg",63:"2025/03/puraza-1040x650.jpg,2025/03/S__10764382-1040x650.jpg,2025/03/S__10764383-1040x650.jpg,2025/03/S__10764379-1040x650.jpg",17:"2025/01/IMG_0375.jpg,2025/01/02-114.jpg,2025/01/03-91.jpg,2025/01/04-57.jpg,2025/01/05-35.jpg",52:"2025/02/79f8c3e2ba4b72fb88c3cd06d42dd977-1040x650.jpg,2025/02/3fad678d1f84648092b55ba2af6cf29e-1040x650.jpg,2025/02/cd699436b7d4676117092a60ff0ed3f8-1040x650.jpg",5:"2025/01/01-70.jpg,2025/01/02-65.jpg,2025/01/03-48.jpg,2025/01/04-26.jpg",18:"2025/01/01-46.jpg,2025/01/02-113.jpg,2025/01/03-90.jpg,2025/01/04-56.jpg,2025/01/05-34.jpg",57:"2025/01/01-97.jpg,2025/01/02-86.jpg,2025/01/03-64.jpg,2025/01/04-32.jpg",35:"2025/01/01-60.jpg,2025/01/02-55.jpg,2025/01/03-38.jpg,2025/01/04-20.jpg",14:"2025/01/01-47.jpg,2025/01/02-42.jpg",44:"2025/01/02-91.jpg,2025/01/01-85.jpg,2025/01/04-37.jpg",45:"2025/01/IMG_5085-1040x650.jpeg,2025/01/02-67.jpg",58:"2025/01/01-75.jpg,2025/01/03-52.jpg,2025/01/02-70.jpg,2025/01/04-35.jpg",12:"2025/01/02-62.jpg,2025/01/01-67.jpg,2025/01/03-45.jpg,2025/01/04-25.jpg",40:"2025/01/01-42.jpg,2025/01/02-39.jpg",46:"2025/01/03-67.jpg,2025/01/02-89.jpg",47:"2025/01/01-72.jpg,2025/01/02-68.jpg",31:"2025/01/01-62.jpg,2025/10/d26dcd7f-6881-4e25-a583-f5f2c4ceec641-1040x650.jpg,2025/10/0a09cd24-a1ea-426f-be42-7c8c81c2fd5c1-1040x650.jpg,2025/10/52ab9d41-f311-4393-ab14-48c43cd5913d1-1040x650.jpg,2025/10/ae2ead87-6dd2-4b6d-9227-fe1d84e69bb41-1040x650.jpg",9:"2025/01/01-71.jpg,2025/01/02-66.jpg,2025/01/03-49.jpg,2025/01/04-27.jpg,2025/01/05-17-443x650.jpg|マルゴーメニュー01|443x650,2025/01/06-10-443x650.jpg|マルゴーメニュー02|443x650",16:"2025/01/03-28.jpg,2025/01/06-22.jpg,2025/01/05-33.jpg,2025/01/04-55.jpg,2025/01/02-41.jpg,2025/01/01-45.jpg",25:"2025/01/01-51.jpg,2025/01/02-47.jpg,2025/01/03-32.jpg,2025/01/04-17.jpg,2025/01/05-10.jpg",51:"2025/01/01-80.jpg,2025/01/02-75.jpg,2025/01/03-56.jpg",33:"2025/01/01-59.jpg,2025/01/02-54.jpg",53:"2025/01/01-73.jpg,2025/01/02-69.jpg,2025/01/03-51.jpg,2025/01/04-28.jpg",8:"2025/01/01-68.jpg,2025/01/02-63.jpg,2025/01/03-46.jpg",6:"2025/01/top-6.jpg,2025/01/02-112.jpg,2025/01/03-89.jpg,2025/01/04-54.jpg,2025/01/05-32.jpg,2025/01/117014-1040x650.jpg",54:"2025/01/01-76.jpg,2025/01/04-33.jpg,2025/01/05-19.jpg,2025/01/06-11.jpg,2025/01/07-6.jpg,2025/01/08-3.jpg",50:"2025/01/01-88.jpg,2025/01/02-78.jpg,2025/01/03-59.jpg,2025/01/04-29.jpg",37:"2025/01/01-61.jpg,2025/01/02-56.jpg,2025/01/03-39.jpg,2025/01/04-21.jpg,2025/01/05-14.jpg",36:"2025/10/f1beefe30f19d84800c82f248d1cc7ad-1040x650.jpg,2025/10/c92e2a629b6aa0a9523323b9f31eafae-1040x650.jpg,2025/10/08334cea5c0db6768f958f22183c70c3-1040x650.jpg,2025/10/270c0edc16269500e7706db0e54e57db-1040x650.jpg,2025/10/9ff121ea410d474d1bbc7ad1ca3bf92f-1040x650.jpg,2025/10/DSC03951-1040x650.jpg",43:"2025/01/IMG_0877.jpg,2025/01/IMG_6290-1040x650.jpg,2025/01/IMG_6036-1040x650.jpg,2025/01/03-50.jpg",55:"2025/01/02-87.jpg,2025/01/01-77.jpg,2025/01/03-65.jpg,2025/01/04-34.jpg,2025/01/05-20.jpg,2025/01/06-12.jpg",62:"2025/01/01-74.jpg,2025/01/05-18.jpg,2025/01/03-63.jpg,2025/01/04-31.jpg,2025/01/02-85.jpg"};
 BOARD.shops.forEach(s=>{if(typeof s.src==="number")s.src="https://niijima-info.jp/shop/"+s.src+"/";if(s.addr&&!/^(東京都|〒|船客)/.test(s.addr))s.addr="新島村"+s.addr;if(s.url&&s.url[0]==="@")s.url="https://www.instagram.com/"+s.url.slice(1);if(s.tel&&/^\d{4}$/.test(s.tel))s.tel="04992-5-"+s.tel;if(typeof s.conf==="string")s.conf={status:s.conf[0]==="!"?"closed":s.conf[0]==="?"?"unknown":s.conf[0]==="~"?"partial":"open",note:s.conf.replace(/^[!?~]/,"")};});
-
 const UNKNOWN = {
 ranges: [],
 openEndedStart: null,
 canJudgeBefore: false,
 canJudgeFinished: false,
 };
-
 function normalize(text) {
 return text
 .replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
@@ -394,7 +374,6 @@ merged.push({ ...range });
 }
 return merged;
 }
-
 function parseHoursText(rawText, month, weekday, isConfirmedNote) {
 let text = normalize(rawText);
 /* 参考表記・唐揚げ販売時間は判定に使わない（もやいず14:00終了） */
@@ -524,6 +503,7 @@ ranges.push({ start, end });
 const withoutRanges = text.replace(RANGE_RE, "");
 const strayTimes = [...withoutRanges.matchAll(TIME_RE)];
 let openEndedStart = null;
+let unknownFrom = null;
 if (strayTimes.length > 0) {
 const openEnded = withoutRanges.match(/(\d{1,2}):(\d{2})\s*-/);
 if (openEnded && strayTimes.length === 1) {
@@ -532,9 +512,14 @@ if (start === null || start >= 1440)
 return UNKNOWN;
 if (ranges.length === 0)
 return { ranges: [], openEndedStart: start, canJudgeBefore, canJudgeFinished: false };
-/* 終了時刻不明の夜区分（栄寿司） */
-if (start > Math.max(...ranges.map((r) => r.end)))
+/* 終了時刻不明の夜区分（栄寿司）／前区分（どさん子ランチ） */
+if (start > Math.max(...ranges.map((r) => r.end))) {
 openEndedStart = start;
+canJudgeFinished = false;
+}
+else if (start < Math.min(...ranges.map((r) => r.start)))
+unknownFrom = start;
+else
 canJudgeFinished = false;
 }
 else {
@@ -566,15 +551,13 @@ canJudgeBefore,
 canJudgeFinished,
 };
 }
-return { ranges: merged, openEndedStart, canJudgeBefore, canJudgeFinished };
+return { ranges: merged, openEndedStart, unknownFrom, canJudgeBefore, canJudgeFinished };
 }
-
 function isPartialLabel(text) {
 return /ランチ|モーニング|朝ごはん|カフェ|テイクアウト|お弁当|夜ごはん|ディナー|居酒屋|スナック|bar/i.test(text);
 }
 const DAYTIME_CATEGORIES = new Set(["morning", "lanch", "cafe", "takeout"]);
 const EVENING_CATEGORIES = new Set(["dinner", "bar"]);
-
 function applyPartialLabelLimits(parsed, labelText, categories) {
 if (!isPartialLabel(labelText))
 return parsed;
@@ -589,7 +572,6 @@ if (eveningLabel && hasDaytime)
 canJudgeBefore = false;
 return { ...parsed, canJudgeBefore, canJudgeFinished };
 }
-
 function resolveHours(hoursText, confirmedNote, categories, month, weekday) {
 const fromHp = hoursText ? parseHoursText(hoursText, month, weekday) : UNKNOWN;
 if (confirmedNote && /\d{1,2}:\d{2}/.test(normalize(confirmedNote))) {
@@ -620,7 +602,6 @@ return applyPartialLabelLimits(fromHp, hoursText, categories);
 }
 return fromHp;
 }
-
 function timePhaseOf(shop, nowMinutes, month, weekday, yesterdayMayBeOpen) {
 const parsed = resolveHours(shop.hoursText, shop.confirmedNote, shop.categories, month, weekday);
 const { ranges } = parsed;
@@ -649,8 +630,10 @@ const last = ranges[ranges.length - 1];
 if (!first || !last)
 return { kind: "unknown" };
 if (nowMinutes < first.start) {
+if (parsed.unknownFrom != null && nowMinutes >= parsed.unknownFrom)
+return { kind: "unknown" };
 return parsed.canJudgeBefore
-? { kind: "before", opensAt: first.start }
+? { kind: "before", opensAt: parsed.unknownFrom ?? first.start }
 : { kind: "unknown" };
 }
 for (let i = 0; i < ranges.length; i++) {
@@ -682,12 +665,10 @@ return { kind: "unknown" };
 }
 return { kind: "unknown" };
 }
-
 function formatMinutes(minutes) {
 const m = ((minutes % 1440) + 1440) % 1440;
 return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
 }
-
 const FOOD_CATS = new Set(["morning","lanch","takeout","cafe","dinner","bar"]);
 const SHOP_CATS = new Set(["shop","supermarket","souvenirshop","kusayashop","pharmacy","etcshop","fishing","rentalcycle"]);
 const KIND_LABEL = {food:"飲食店", shop:"商店", both:"飲食店・商店"};
@@ -723,7 +704,6 @@ return '<span class="marker" aria-hidden="true" style="background:'+color+';widt
 function kindBadgeHtml(kind){
 return '<span class="kind-badge '+kind+'">'+kindIconHtml(kind,12,kind==="both")+KIND_LABEL[kind]+'</span>';
 }
-
 const SLOT_LABEL = {morning:"朝", noon:"昼", evening:"夕方"};
 const SOURCE_LABEL = {x:"X", instagram:"Instagram", none:"—"};
 const WEEKDAYS = ["日","月","火","水","木","金","土"];
@@ -765,7 +745,6 @@ const CATEGORY_GROUPS = [
 {key:"shop", label:"商店・スーパー", short:"商店", slugs:["shop","supermarket","pharmacy","etcshop","fishing","rentalcycle"]},
 {key:"souvenir", label:"お土産・くさや", short:"お土産", slugs:["souvenirshop","kusayashop"]}
 ];
-
 function weekdayOf(date){
 const p = date.split("-").map(Number);
 return new Date(Date.UTC(p[0], p[1]-1, p[2])).getUTCDay();
@@ -787,7 +766,6 @@ const get = t => (parts.find(p=>p.type===t) || {}).value || "00";
 const date = get("year")+"-"+get("month")+"-"+get("day");
 return {date:date, minutes:(Number(get("hour"))%24)*60+Number(get("minute")), month:Number(get("month")), weekday:weekdayOf(date)};
 }
-
 function regularClosedOn(shop, date){
 if(shop.mdClosed && shop.mdClosed.indexOf(date.slice(5))>=0) return true;
 if(!shop.wd) return null;
@@ -798,7 +776,6 @@ const nthWeek = Math.ceil(Number(date.split("-")[2] || 1) / 7);
 if(shop.nth && shop.nth.some(n=>n.weekday===weekday && n.weeks.indexOf(nthWeek)>=0)) return true;
 return false;
 }
-
 /* 年末年始表12/26〜1/4（案内所news/7095）: o=営業 !=休業 m=午前のみ 範囲=時短。通常判定より優先、案内板と食い違えば要確認 */
 function yeOf(shop,date){
 if(date<"2026-12-26"||date>"2027-01-04") return null;
@@ -908,7 +885,6 @@ return status==="finished" || status==="closed" || status==="confirmedClosed" ||
 function esc(s){
 return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 }
-
 const state = {
 viewDate: jstNowOf(Date.now()).date,
 category: "all",
@@ -938,9 +914,7 @@ if(q && e.shop.name.indexOf(q)<0 && (e.shop.addr||"").indexOf(q)<0) return false
 return true;
 }).sort((a,b)=> STATUS_META[a.status].order - STATUS_META[b.status].order || a.shop.name.localeCompare(b.shop.name,"ja"));
 }
-
 const $ = id => document.getElementById(id);
-
 function renderHeader(all){
 const today = isTodayView();
 const counts = {confirmedOpen:0, open:0, before:0, finished:0, unknown:0, closed:0};
@@ -982,7 +956,6 @@ function onDateChanged(){
 if(!isTodayView() && (state.statusFilter==="before" || state.statusFilter==="finished")) state.statusFilter = "open";
 renderAll();
 }
-
 function renderCheckBar(){
 const lc = BOARD.lastCheck;
 const today = nowJst.date;
@@ -1019,7 +992,6 @@ $("footerUpdated").textContent = "店舗情報: 新島村観光案内所HP"
 + (BOARD.shopsUpdatedAt ? "（"+formatDateTimeJa(BOARD.shopsUpdatedAt)+"取得）" : "")
 + (lc ? "／当日情報の最終確認: "+formatDateTimeJa(lc.checkedAt)+(lc.ok ? "（"+(SOURCE_LABEL[lc.source]||lc.source)+" @niijima_info）" : "（"+(SLOT_LABEL[lc.slot]||"当日")+"の確認に失敗し、今日分は確認できていません。通常ソースはX @niijima_info）") : "");
 }
-
 function chipLabelHtml(full, short){
 return '<span class="chip-full">'+esc(full)+'</span><span class="chip-short">'+esc(short||full)+"</span>";
 }
@@ -1048,7 +1020,6 @@ $("kindFilters").innerHTML = '<span class="filter-label">種別</span>'
 $("kindFilters").querySelectorAll("[data-kind]").forEach(btn=>{
 btn.addEventListener("click", ()=>{ state.kindFilter = btn.getAttribute("data-kind"); renderAll(); });
 });
-
 const today = isTodayView();
 const sfCounts = {};
 STATUS_FILTERS.forEach(f=>{ sfCounts[f.key]=0; });
@@ -1068,7 +1039,6 @@ $("allShopsBtn").addEventListener("click", ()=>{
 state.statusFilter = "all"; state.kindFilter = "all"; state.category = "all"; state.search = ""; $("search").value = "";
 renderAll();
 });
-
 $("categoryFilters").innerHTML = CATEGORY_GROUPS.map(g=>
 '<button type="button" class="filter-chip" data-category="'+g.key+'" aria-pressed="'+(state.category===g.key)+'">'+chipLabelHtml(g.label,g.short)+"</button>"
 ).join("");
@@ -1077,7 +1047,6 @@ btn.addEventListener("click", ()=>{ state.category = btn.getAttribute("data-cate
 });
 updateCategoryToggle();
 }
-
 function renderList(filtered){
 let title = filtered.length+"件";
 if(state.kindFilter!=="all") title += "（"+(state.kindFilter==="food"?"飲食店のみ":"商店のみ")+"）";
@@ -1116,7 +1085,6 @@ selectShop(state.selectedId===id ? null : id, true);
 });
 });
 }
-
 function renderDetail(all){
 const el = $("detail");
 const sel = all.find(e=>e.shop.id===state.selectedId) || null;
@@ -1190,7 +1158,6 @@ html += "</div>";
 el.innerHTML = html;
 $("detailClose").addEventListener("click", ()=>selectShop(null,false));
 }
-
 function legendHtml(){
 const today = isTodayView();
 const items = [
@@ -1215,7 +1182,6 @@ return '<div class="legend" aria-label="地図の凡例">'
 + (today ? '<div class="legend-note">「要確認」タグ・破線枠＝当日案内板で未確認の営業予定（定休日判定のみ）</div>' : "")
 + "</div>";
 }
-
 let scrollToDetail = false;
 function selectShop(id, scroll){
 if(id!==null && scroll){
@@ -1229,7 +1195,6 @@ state.selectedId = id;
 renderAll();
 if(id!==null) panToShopIfNeeded(id);
 }
-
 const MAP_PRESETS = [
 {key:"honmura", label:"本村拡大", view:{lat:34.3755, lng:139.2555, zoom:15.6}},
 {key:"wakago", label:"若郷拡大", view:{lat:34.4206, lng:139.2823, zoom:15.6}, fitIds:[44,15], maxZoom:15.6},
@@ -1276,7 +1241,6 @@ activePreset: "honmura"
 };
 function mapEl(){ return $("map");}
 function mapSize(){ const el = mapEl(); return {w:el.clientWidth, h:el.clientHeight};}
-/* 対象店が収まる表示を計算 */
 function presetView(preset){
 if(!preset.fitAll && !preset.fitIds) return preset.view;
 const size = mapSize();
@@ -1305,7 +1269,6 @@ if(preset && (preset.fitAll || preset.fitIds) && mapState.animId===null){
 mapState.view = presetView(preset);
 }
 }
-
 function pinInnerHtml(entry, selected){
 const shop = entry.shop;
 const color = STATUS_META[entry.status].color;
@@ -1347,7 +1310,6 @@ layer.innerHTML = "";
 mapState.pinEls.clear();
 mapState.pinParts.clear();
 mapState.labelSizes.clear();
-/* 同座標のピンは円形にずらす */
 mapState.dupInfo.clear();
 const dupGroups = new Map();
 mapState.entries.forEach(entry=>{
@@ -1382,7 +1344,6 @@ if(h===0) h = 24;
 mapState.labelSizes.set(entry.shop.id, {w:w, h:h});
 });
 }
-/* ラベル候補方向（上優先） */
 const LABEL_ANGLES = [[-90,0],[-120,4],[-60,4],[-105,5],[-75,5],[-150,7],[-30,7],[-135,8],[-45,8],[180,10],[0,10],[165,11],[15,11],[-165,11],[-15,11],[150,13],[30,13],[135,14],[45,14],[120,16],[60,16],[105,17],[75,17],[90,18]];
 const LABEL_EXTRAS = [0,12,24,38,54,72];
 const LABEL_CANDIDATES = [];
@@ -1424,7 +1385,6 @@ selected:selected,dupCount:dup.count,
 markerR:selected?12:(entry.kind==="both"?15:10.5),
 labelW:labelSize.w,labelH:labelSize.h,showLabel:false,lx:mx,ly:my-28});
 });
-/* 近いピンは押し広げる */
 for(let iter=0;iter<48;iter++){
 for(let i=0;i<items.length;i++){
 for(let j=i+1;j<items.length;j++){
@@ -1460,7 +1420,6 @@ const showNames=mapState.view.zoom>=14.3;
 const markerRects=items.map(it=>({x1:it.mx-it.markerR,y1:it.my-it.markerR,
 x2:it.mx+it.markerR,y2:it.my+it.markerR,id:it.entry.shop.id}));
 const placed=[];
-/* 同場所の店名は優先表示 */
 const priorityOf=it=>{
 if(it.selected)return 0;
 const order=STATUS_META[it.entry.status].order;
@@ -1522,7 +1481,6 @@ if(mapState.pinLayoutKey!==key){
 mapState.pinLayout=computePinLayout(layoutZoom);
 mapState.pinLayoutKey=key;
 }
-/* 配置はlayoutZoomで固定し拡縮のみ */
 const scale=Math.pow(2,mapState.view.zoom-layoutZoom);
 mapState.entries.forEach(entry=>{
 const el=mapState.pinEls.get(entry.shop.id);
@@ -1669,7 +1627,6 @@ mapState.activePreset = null;
 animateMapTo({lat:shop.lat, lng:shop.lng, zoom:Math.max(view.zoom,15.6)});
 }
 }
-
 function initMap(){
 const el = mapEl();
 el.innerHTML =
@@ -1683,7 +1640,6 @@ el.innerHTML =
 + '<button type="button" id="zoomOut" aria-label="地図を縮小">−</button>'
 + "</div>"
 + '<a class="attribution" data-map-control href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>';
-
 el.querySelectorAll("[data-preset]").forEach(btn=>{
 btn.addEventListener("click", ()=>{
 const preset = MAP_PRESETS.find(p=>p.key===btn.getAttribute("data-preset"));
@@ -1692,7 +1648,6 @@ if(preset){ mapState.activePreset = preset.key; animateMapTo(presetView(preset))
 });
 $("zoomIn").addEventListener("click", ()=>{ mapState.activePreset = null; animateMapTo({lat:mapState.view.lat,lng:mapState.view.lng,zoom:mapState.view.zoom+1});});
 $("zoomOut").addEventListener("click", ()=>{ mapState.activePreset = null; animateMapTo({lat:mapState.view.lat,lng:mapState.view.lng,zoom:mapState.view.zoom-1});});
-
 const localPoint = e=>{
 const rect = el.getBoundingClientRect();
 return {x:e.clientX-rect.left, y:e.clientY-rect.top};
@@ -1705,7 +1660,6 @@ const p = localPoint(e);
 mapState.view = zoomAt(p.x, p.y, mapState.view.zoom + (e.deltaY<0?0.35:-0.35), mapState.view);
 updateMap();
 }, {passive:false});
-
 el.addEventListener("pointerdown", e=>{
 if(e.target.closest("[data-map-control]")) return;
 cancelMapAnimation();
@@ -1765,7 +1719,6 @@ if(mapState.pointers.size===0) el.classList.remove("dragging");
 el.addEventListener("pointerup", endPointer);
 el.addEventListener("pointercancel", endPointer);
 el.addEventListener("click", e=>{
-
 if(Date.now()-mapState.lastDragEnd < 250) return;
 const pinEl = e.target.closest("[data-pin-id]");
 if(pinEl && e.detail===0) selectShop(Number(pinEl.getAttribute("data-pin-id")), true);
@@ -1796,18 +1749,15 @@ if(document.fonts && document.fonts.ready){
 document.fonts.ready.then(()=>{ measureLabels(); positionPins();});
 }
 }
-
 function showMapUnavailable(){
 state.mapUnavailable=true;
 mapEl().hidden=true;
 $("mapUnavailable").hidden=false;
 $("mapHint").textContent="地図タイルを読み込めませんでした";
 }
-
 function renderAll(){
 const prevDate = nowJst.date;
 nowJst = jstNowOf(Date.now());
-/* 日付変更に追随 */
 if(state.viewDate===prevDate && nowJst.date!==prevDate) state.viewDate = nowJst.date;
 const all = entriesAll();
 const filtered = filteredEntries(all);
@@ -1819,7 +1769,6 @@ renderDetail(all);
 const legendEl = $("mapLegend");
 if(legendEl) legendEl.innerHTML = legendHtml();
 refitActivePreset();
-/* 絞り込みは一覧とピン両方へ */
 $("mapCount").textContent = "地図表示 "+filtered.filter(e=>e.shop.lat!=null && e.shop.lng!=null).length+"件";
 renderPins(filtered);
 updateMap();
@@ -1838,7 +1787,6 @@ updateCategoryToggle();
 $("reloadBtn").addEventListener("click", ev=>{ ev.currentTarget.disabled=true; ev.currentTarget.textContent="更新中…"; location.reload();});
 initMap();
 renderAll();
-
 setInterval(()=>{ renderAll();}, 30000);
 </script>
 </body>
