@@ -261,11 +261,12 @@ header{position:static}
 /* conf:!=休業 ?=要確認 ~=部分確認。src数値=案内所/shop/数値/、addr新島村省略、url@=instagram.com/以降、tel4桁=04992-5-以降、PHOTOSはuploads/以降 */
 const BOARD = {
 date: "2026-12-30",
-lastCheck: {checkedAt:"2026-12-30T03:26:15.567Z",confirmedCount:12,date:"2026-12-30",ok:true,slot:"noon",source:"x",
+lastCheck: {checkedAt:"2026-12-30T07:59:31.610Z",confirmedCount:12,date:"2026-12-30",ok:true,slot:"evening",source:"x",
 summary:"Xで新島村観光案内所の案内板を確認し、営業11店・要確認1店を記録しました。"},
 checksToday: [
 {slot:"morning",ok:true,checkedAt:"2026-12-29T22:57:00.000Z",confirmedCount:6},
-{slot:"noon",ok:true,checkedAt:"2026-12-30T03:26:15.567Z",confirmedCount:12}
+{slot:"noon",ok:true,checkedAt:"2026-12-30T03:26:15.567Z",confirmedCount:12},
+{slot:"evening",ok:true,checkedAt:"2026-12-30T07:59:31.610Z",confirmedCount:12}
 ],
 shopsUpdatedAt: "2026-12-16T05:52:52.070Z",
 shops: [
@@ -293,7 +294,7 @@ shops: [
 {id:27,name:"れすとはうす みんと",addr:"瀬戸山120 新島親水公園",cats:["lanch","cafe"],closed:"不定休",hours:"11:00-16:00（L.O.15:30）／冬期は11:00~15:30（L.O.15:00）パーティー予約のみ",tel:"1772",url:"@niijima_rest8/",src:2520,lat:34.362797,lng:139.254628},
 {id:22,name:"エトセトラ",addr:"本村1-9-6",cats:["cafe","bar"],closed:"営業情報をInstagramストーリズにて毎朝告知",hours:"カフェ10:00-16:00（L.O.15:30）／バー20:00-24:00（L.O.23:00）",tel:"04992-7-5176",url:"@niijima.etcetera/",src:2988,lat:34.376838,lng:139.253812},
 {id:42,name:"カネモ商店",addr:"本村1-5-6",cats:["shop"],closed:"木曜日",wd:[4],hours:"8:00～20:00",tel:"0041",src:3226,lat:34.376782,lng:139.25355},
-{id:23,name:"カラオケBAR がんばるじゃん",addr:"本村1-9-4",cats:["cafe","bar"],closed:"火",wd:[2],hours:"平日 20:00~24:00／土・日・祝日 13:00～17:00、20:00～24:00",tel:"04992-7-5539",url:"@niijima.ganbarujyan_2025/",src:5694,lat:34.376848,lng:139.254241,conf:"スナックBar 20:00-24時台（終了時刻の分がピンで隠れて読めず）"},
+{id:23,name:"カラオケBAR がんばるじゃん",addr:"本村1-9-4",cats:["cafe","bar"],closed:"火",wd:[2],hours:"平日 20:00~24:00／土・日・祝日 13:00～17:00、20:00～24:00",tel:"04992-7-5539",url:"@niijima.ganbarujyan_2025/",src:5694,lat:34.376848,lng:139.254241,conf:"スナックBar 20:00-24:00（終了時刻はピンで隠れていたため通常営業時間で判定）"},
 {id:24,name:"クロベェスタンド",addr:"本村6-2-14",cats:["cafe"],closed:"平日（GW・夏期は毎日営業）",wd:[1,2,3,4,5],openMonths:[7,8],hours:"11:00-14:00（L.O.13:30）／18:00-21:00 L.O.20:00",tel:"0823",url:"@kurobei_stand/",src:2982,lat:34.375585,lng:139.253592,conf:"?カフェ 11:00-14:00／夜 18:00-21:00（定休日と案内板が食い違うため要確認・平日定休）"},
 {id:30,name:"サンシャイン",addr:"本村6-1",cats:["dinner"],closed:"日・月",wd:[0,1],hours:"18:00-22:00（フードL.O.21:00）",tel:"080-3713-4157",url:"@niijima_sunshine/",src:3011,lat:34.375227,lng:139.254564},
 {id:64,name:"ザ★ナギサ",addr:"東京都新島村本村1-9-5",cats:["dinner"],closed:"火曜日・第2・4月曜日",wd:[2],nth:[{weekday:1,weeks:[2,4]}],hours:"16:00〜21:00（L.O.）22:00閉店",tel:"04992-7-5212",url:"@_u/thenagisa2026",src:"https://www.instagram.com/_u/thenagisa2026",lat:34.376974,lng:139.253906,manual:true},
